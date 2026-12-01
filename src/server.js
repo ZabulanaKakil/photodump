@@ -21,6 +21,7 @@ function doPost(e) {
   else if (body.action === "replaceFile") result = replaceFile(payload);
   else if (body.action === "trashFile") result = trashFile(payload);
   else if (body.action === "renameSet") result = renameSet(payload);
+  else if (body.action === "eventStats") result = eventStats(payload);
   return jsonResult_(result);
 }
 
@@ -46,6 +47,10 @@ function trashFile(req) {
 
 function renameSet(req) {
   return runHandler_(function () { return handleRename(req, driveStore_()); });
+}
+
+function eventStats(req) {
+  return runHandler_(function () { return handleEventStats(req, driveStore_()); });
 }
 
 function runHandler_(fn) {

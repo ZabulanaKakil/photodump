@@ -98,6 +98,16 @@ function activeFiles(store) {
   });
 }
 
+function handleEventStats(req, store) {
+  var files = activeFiles(store);
+  var guests = {};
+  files.forEach(function (file) {
+    var meta = parseDescription(file.description);
+    if (meta && meta.guestId) guests[String(meta.guestId)] = true;
+  });
+  return { ok: true, users: Object.keys(guests).length, images: files.length };
+}
+
 function stamp(store) {
   if (store && typeof store.now === "function") return store.now();
   return new Date().toISOString();
@@ -272,6 +282,7 @@ function doPost(e) {
   else if (body.action === "replaceFile") result = replaceFile(payload);
   else if (body.action === "trashFile") result = trashFile(payload);
   else if (body.action === "renameSet") result = renameSet(payload);
+  else if (body.action === "eventStats") result = eventStats(payload);
   return jsonResult_(result);
 }
 
@@ -297,6 +308,10 @@ function trashFile(req) {
 
 function renameSet(req) {
   return runHandler_(function () { return handleRename(req, driveStore_()); });
+}
+
+function eventStats(req) {
+  return runHandler_(function () { return handleEventStats(req, driveStore_()); });
 }
 
 function runHandler_(fn) {

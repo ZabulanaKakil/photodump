@@ -97,6 +97,16 @@ function activeFiles(store) {
   });
 }
 
+function handleEventStats(req, store) {
+  var files = activeFiles(store);
+  var guests = {};
+  files.forEach(function (file) {
+    var meta = parseDescription(file.description);
+    if (meta && meta.guestId) guests[String(meta.guestId)] = true;
+  });
+  return { ok: true, users: Object.keys(guests).length, images: files.length };
+}
+
 function stamp(store) {
   if (store && typeof store.now === "function") return store.now();
   return new Date().toISOString();

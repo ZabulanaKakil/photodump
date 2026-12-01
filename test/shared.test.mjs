@@ -20,7 +20,8 @@ const {
   handleUpload,
   handleReplace,
   handleTrash,
-  handleRename
+  handleRename,
+  handleEventStats
 } = context;
 
 const GUEST = "550e8400-e29b-41d4-a716-446655440000";
@@ -173,4 +174,15 @@ test("a bad name does not write a file", () => {
   const result = upload(store, { displayName: "!!!" });
   assert.equal(result.message, MSG.name);
   assert.equal(store.files.length, 0);
+});
+
+test("event totals count guests and photos in Drive", () => {
+  const store = memoryStore();
+  upload(store, { displayName: "Tanvir", serial: "01" });
+  upload(store, { displayName: "Tanvir", serial: "02" });
+  upload(store, { guestId: OTHER, displayName: "Karim", serial: "01" });
+  const totals = handleEventStats({}, store);
+  assert.equal(totals.ok, true);
+  assert.equal(totals.users, 2);
+  assert.equal(totals.images, 3);
 });

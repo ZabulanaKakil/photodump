@@ -13,12 +13,16 @@ The guest lands on Collect.
    - Open a large preview.
    - Change it with the arrow button (pick a replacement). The serial stays.
    - Remove it with the X. A photo that is already in Drive is removed there too.
-5. They tap Send photos. If a photo is still being prepared, the tap is kept and the send starts as soon as preparation finishes. The page then sends one photo at a time. The button stays focusable and shows that it is working. When every photo is saved, the button reads Sent and the page shows Sent.
+5. They tap Send photos. If a photo is still being prepared, the tap is kept and the send starts as soon as preparation finishes. A modal shows a progress bar, "Sending photos", and how many of the set are done. Removing a photo, or Delete selected, uses the same modal with "Removing photo" or "Removing photos". When every photo is saved, the button reads Sent and the page shows Sent.
 6. After a send, the captions show the real Drive names. This browser stores the guest id, the name, the file ids, the serials, and a small thumbnail.
 
 Changing the name after a send does not rename Drive files until they tap Send changes.
 
 After at least one photo is in Drive, each saved photo has a Select checkbox. Delete selected removes the checked files from Drive and from this phone.
+
+## Event rail
+
+A rail sits on the right, in the same pattern as the portfolio rail: a circle with a count underneath. It shows how many guests have a photo in Drive, and how many photos are in Drive. Both numbers come from the folder, not from this phone. Under them, Get this feature opens the GitHub project. On a narrow phone the rail lies in a row above the send bar.
 
 ## Table card
 

@@ -302,7 +302,7 @@
       var empty = document.createElement("li");
       empty.className = "empty";
       var frame = document.createElement("div");
-      frame.className = "frame frame-empty";
+      frame.className = "frame frame-empty needs-input";
       var copy = document.createElement("p");
       copy.textContent = "No photos yet. Take one or choose some from your gallery.";
       empty.appendChild(frame);
@@ -363,6 +363,20 @@
     var selected = state.files.some(function (file) { return file.selected; });
     $("delete-selected").hidden = !selected;
     $("count").dataset.saved = String(saved);
+    $("guest-name").classList.toggle("needs-input", !sanitizeName(nameValue()));
+    var choices = document.querySelector(".choices");
+    if (choices) choices.classList.toggle("needs-input", shown === 0);
+    var modal = $("progress");
+    if (modal) {
+      modal.hidden = !state.progress;
+      if (state.progress) {
+        $("progress-title").textContent = state.progress.title;
+        $("progress-label").textContent = state.progress.label;
+        var pct = state.progress.total ? Math.round((100 * state.progress.done) / state.progress.total) : 0;
+        $("progress-fill").style.width = pct + "%";
+        $("progress-bar").setAttribute("aria-valuenow", String(pct));
+      }
+    }
     fitDock();
   }
 
@@ -376,7 +390,7 @@
   function iconButton(action, id, label, svg) {
     var button = document.createElement("button");
     button.type = "button";
-    button.className = "icon-btn";
+    button.className = "icon-btn " + (action === "remove" ? "icon-remove" : "icon-change");
     button.setAttribute("data-action", action);
     button.setAttribute("data-id", String(id));
     button.setAttribute("aria-label", label);
@@ -385,11 +399,35 @@
   }
 
   function arrowSvg() {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 0-13.7-5.6M4 4v5h5M4 12a8 8 0 0 0 13.7 5.6M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"></path></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a7 7 0 0 0-12-5M5 4.5V9h4.5M4 12a7 7 0 0 0 12 5M19 19.5V15H14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
   }
 
   function closeSvg() {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>';
+  }
+
+  function showProgress(title, done, total) {
+    state.progress = {
+      title: title,
+      done: done,
+      total: total,
+      label: done + " of " + total
+    };
+    render();
+  }
+
+  function refreshStats() {
+    callServer("eventStats", {}).then(function (result) {
+      if (!result || !result.ok) return;
+      var users = $("rail-users");
+      var images = $("rail-images");
+      if (users) users.textContent = String(result.users);
+      if (images) images.textContent = String(result.images);
+      var usersHit = $("rail-users-hit");
+      var imagesHit = $("rail-images-hit");
+      if (usersHit) usersHit.setAttribute("aria-label", result.users + " guests uploaded");
+      if (imagesHit) imagesHit.setAttribute("aria-label", result.images + " photos uploaded");
+    });
   }
 
   function addPrepared(list) {
@@ -462,27 +500,38 @@
     if (state.busy) return;
     var item = findFile(id);
     if (!item) return;
+    state.busy = true;
+    showProgress("Removing photo", 0, 1);
     var done = Promise.resolve({ ok: true });
     if (item.fileId) {
       done = callServer("trashFile", { guestId: state.guestId, fileId: item.fileId });
     }
     done.then(function (result) {
       if (result && !result.ok && result.code !== "MISSING") {
-        setAlert(result.message || MSG.sendFail);
+        state.alert = result.message || MSG.sendFail;
         return;
       }
+      showProgress("Removing photo", 1, 1);
       releasePreview(item);
       state.files = state.files.filter(function (file) { return file.localId !== id; });
       return persist().then(function () {
-        if (!state.alert || result.code === "MISSING") state.alert = "";
-        render();
+        if (!state.alert || (result && result.code === "MISSING")) state.alert = "";
       });
+    }).then(function () {
+      state.busy = false;
+      state.progress = null;
+      render();
+      refreshStats();
     });
   }
 
   function deleteSelected() {
     if (state.busy) return;
     var chosen = state.files.filter(function (file) { return file.selected && file.fileId; });
+    if (!chosen.length) return;
+    state.busy = true;
+    var removed = 0;
+    showProgress("Removing photos", 0, chosen.length);
     var failed = false;
     var chain = Promise.resolve();
     chosen.forEach(function (item) {
@@ -495,10 +544,17 @@
             return;
           }
           state.files = state.files.filter(function (file) { return file.localId !== item.localId; });
+          removed += 1;
+          showProgress("Removing photos", removed, chosen.length);
         });
       });
     });
-    chain.then(function () { return persist(); }).then(function () { render(); });
+    chain.then(function () { return persist(); }).then(function () {
+      state.busy = false;
+      state.progress = null;
+      render();
+      refreshStats();
+    });
   }
 
   function openPreview(id) {
@@ -548,7 +604,9 @@
     state.busy = true;
     state.alert = "";
     state.notice = "";
-    render();
+    var steps = pending.length + (renamed ? 1 : 0);
+    var finished = 0;
+    showProgress("Sending photos", 0, steps);
     var chain = Promise.resolve(true);
     pending.forEach(function (item) {
       chain = chain.then(function (keepGoing) {
@@ -581,6 +639,8 @@
             item.blob = null;
             item.status = "saved";
             item.selected = false;
+            finished += 1;
+            showProgress("Sending photos", finished, steps);
             return persist().then(function () { return true; });
           });
         });
@@ -615,15 +675,19 @@
           if (item) item.filename = file.name;
         });
         state.savedName = sanitizeName(typed);
+        finished += 1;
+        showProgress("Sending photos", finished, steps);
         return persist();
       });
     }).catch(function () {
       state.alert = MSG.sendFail;
     }).then(function () {
       state.busy = false;
+      state.progress = null;
       if (!state.alert && state.files.some(function (file) { return file.fileId; })) {
         state.notice = "Sent.";
       }
+      refreshStats();
       state.files.forEach(function (file) {
         if (file.status === "saving") file.status = "ready";
       });
@@ -670,6 +734,8 @@
     }
     render();
     syncView();
+    refreshStats();
+    window.setInterval(refreshStats, 20000);
     if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
       var note = document.querySelector(".foot.note");
       if (note) note.textContent = "This preview saves photos on this computer. The published page saves them in Google Drive.";

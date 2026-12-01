@@ -30,6 +30,8 @@ In:
 
 - Name, camera, gallery, preview, send, replace, remove, rename, and delete-selected on the same device.
 - A printable table card with a QR code of the live page.
+- A right-hand rail with the Drive guest count, the Drive photo count, and Get this feature.
+- A progress modal while photos are sending or being removed.
 - Phone-first layout that still works on a laptop file picker.
 
 Out:

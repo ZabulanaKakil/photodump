@@ -62,7 +62,8 @@ const handlers = {
   uploadFile: context.handleUpload,
   replaceFile: context.handleReplace,
   trashFile: context.handleTrash,
-  renameSet: context.handleRename
+  renameSet: context.handleRename,
+  eventStats: context.handleEventStats
 };
 
 const types = {
