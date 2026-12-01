@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photo drop</title>
+  <?!= include('Stylesheet'); ?>
+</head>
+<body>
+  <main id="app" class="shell">
+    <header class="mast">
+      <div>
+        <p class="kicker">Event set</p>
+        <h1>Photo drop</h1>
+      </div>
+      <svg class="mark" viewBox="0 0 28 36" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="25" height="33" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+        <rect x="5" y="5" width="3" height="3" fill="currentColor"></rect>
+        <rect x="5" y="12" width="3" height="3" fill="currentColor"></rect>
+        <rect x="5" y="19" width="3" height="3" fill="currentColor"></rect>
+        <rect x="5" y="26" width="3" height="3" fill="currentColor"></rect>
+        <rect x="20" y="5" width="3" height="3" fill="currentColor"></rect>
+        <rect x="20" y="12" width="3" height="3" fill="currentColor"></rect>
+        <rect x="20" y="19" width="3" height="3" fill="currentColor"></rect>
+        <rect x="20" y="26" width="3" height="3" fill="currentColor"></rect>
+      </svg>
+    </header>
+    <p id="count" class="count" aria-live="polite">0 of 10</p>
+    <p class="note">Leave up to 10 photos. This phone can change them later.</p>
+    <p id="offline" class="status" role="status" hidden></p>
+    <form id="drop" novalidate>
+      <label for="guest-name">Name</label>
+      <input id="guest-name" name="name" type="text" maxlength="24" autocomplete="given-name" enterkeyhint="done" autocapitalize="words" aria-describedby="name-error" required>
+      <p id="name-error" class="field-error">Letters and numbers, like Tanvir.</p>
+      <div id="alert" class="alert" role="alert" hidden></div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="choices">
+        <label class="choice">
+          Take photo
+          <input id="camera-input" type="file" accept="image/*" capture="environment" aria-label="Take photo">
+        </label>
+        <label class="choice">
+          Choose from gallery
+          <input id="gallery-input" type="file" accept="image/*" multiple aria-label="Choose from gallery">
+        </label>
+      </div>
+      <div class="rebate">
+        <ul id="grid" class="grid"></ul>
+      </div>
+      <p class="foot note">Photos go to the organiser's Google Drive. This phone remembers your set.</p>
+      <p class="foot"><a href="#table">Table card</a></p>
+    </form>
+  </main>
+
+  <section id="sheet" class="shell sheet" hidden>
+    <p class="kicker">Event set</p>
+    <h1>Scan to drop photos</h1>
+    <p>Scan to leave up to 10 photos.</p>
+    <div id="qr"></div>
+    <p id="sheet-url" class="sheet-url"></p>
+    <p class="no-print"><button type="button" id="print-card" class="choice">Print this card</button></p>
+    <p class="no-print"><a href="#">Back to photos</a></p>
+  </section>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <button type="button" id="delete-selected" class="choice" hidden>Delete selected</button>
+      <button type="submit" id="send" class="primary" form="drop">Send photos</button>
+    </div>
+  </div>
+
+  <dialog id="preview" aria-labelledby="preview-caption">
+    <img id="preview-img" alt="">
+    <p id="preview-caption" class="caption"></p>
+    <button type="button" id="close-preview" class="choice">Close</button>
+  </dialog>
+
+  <input id="replace-input" class="replace-input" type="file" accept="image/*" aria-hidden="true" tabindex="-1">
+
+  <script>
+    window.PHOTO_DROP_URL = "<?= webAppUrl ?>";
+  </script>
+  <?!= include('Vendor'); ?>
+  <?!= include('Shared'); ?>
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

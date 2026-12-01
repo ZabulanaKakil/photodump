@@ -1,2 +1,13 @@
-# photodump
-Its a photodump application where you dump 10 of your best photos for everyone to see
+# Photo drop
+
+Guests scan a table card, send up to 10 photos, and the files land in the organiser's Google Drive as `Name_HHMM_serial.jpg`. The same phone can change or remove that set later.
+
+Specs live in `docs/`. Edit `src/`, then build the Apps Script project:
+
+```
+node --test
+node build.mjs
+node dev-server.mjs
+```
+
+The preview runs at http://127.0.0.1:4173. Deploy with `npx @google/clasp login`, then `npx @google/clasp create` (once) and `npx @google/clasp push`.

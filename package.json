@@ -1,0 +1,11 @@
+{
+  "name": "photo-drop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "dev": "node dev-server.mjs",
+    "push": "node build.mjs && npx @google/clasp push"
+  }
+}
