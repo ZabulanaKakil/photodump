@@ -214,14 +214,10 @@ input:-webkit-autofill {
 
 .rebate {
   margin-top: 28px;
-  padding: 18px 32px 20px;
-  background-color: var(--tile);
-  background-image:
-    radial-gradient(circle at 9px 10px, var(--ink) 2.4px, transparent 2.7px),
-    radial-gradient(circle at calc(100% - 9px) 10px, var(--ink) 2.4px, transparent 2.7px);
-  background-size: 100% 20px;
-  background-repeat: repeat-y;
-  border: 1px solid var(--ink);
+  padding: 12px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .grid {
@@ -261,53 +257,49 @@ input:-webkit-autofill {
 
 .frame img { object-fit: cover; }
 
-.frame-empty {
-  background:
-    linear-gradient(var(--line), var(--line)) 8px 0 / 1px 100% no-repeat,
-    linear-gradient(var(--line), var(--line)) calc(100% - 8px) 0 / 1px 100% no-repeat,
-    var(--tile);
-}
+.frame-empty { background: var(--tile); }
 
 .corner {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   display: flex;
-  gap: 6px;
-}
-
-.icon-btn, .tick {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--accent);
+  gap: 4px;
 }
 
 .icon-btn {
-  padding: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  padding: 2px;
   border: 0;
+  border-radius: 999px;
+  line-height: 0;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(32, 33, 36, 0.28);
+  box-shadow: 0 1px 3px rgba(32, 33, 36, 0.28);
 }
 
 .icon-change { background: var(--accent); color: #ffffff; }
 
 .icon-remove { background: var(--google-red); color: #ffffff; }
 
-.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn svg { width: 14px; height: 14px; display: block; }
 
 .tick {
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  border: 2px solid var(--accent);
-  box-shadow: 0 2px 8px rgba(32, 33, 36, 0.28);
+  left: 4px;
+  bottom: 4px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.tick input { width: 18px; height: 18px; margin: 0; }
+.tick input { width: 16px; height: 16px; margin: 0; }
 
 .caption {
   margin: 6px 0 0;
@@ -417,7 +409,6 @@ dialog .choice { margin-top: 12px; }
     box-shadow: 0 12px 20px rgba(28, 25, 21, 0.2);
   }
   .icon-btn:hover { filter: brightness(1.08); }
-  .tick:hover { background: #e8f0fe; }
 }
 
 .primary:active {

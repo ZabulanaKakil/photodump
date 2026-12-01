@@ -51,7 +51,7 @@ Mobile first, one column, 16px side padding.
 
 The header mark is a small contact-sheet frame drawn in SVG, not a letter in a square. A double ink rule sits under the header, like the edge of a printed sheet.
 
-The photo grid sits in a film rebate: a tile ground, a 1px ink frame, and ink sprocket holes in the left and right margins. Each photo is mounted on an 8px tile mat inside its own 1px ink frame, with the filename as a caption underneath. That rebate is the part of the screen that belongs to this product. The page background stays flat.
+The photo grid sits on a plain tile. Each photo is mounted on an 8px mat inside its own frame, with the filename as a caption underneath. There are no sprocket holes or side marks.
 
 The sticky bar's height is measured and written to `--dock`, so one button does not leave an empty canyon and two buttons do not cover the last caption. Its padding-bottom is `max(16px, env(safe-area-inset-bottom))`. Text selection is ink on paper. The caret is ink.
 
@@ -60,10 +60,10 @@ The sticky bar's height is measured and written to `--dock`, so one button does 
 - Name: a visible label "Name", not a placeholder. `autocomplete="given-name"`, `enterkeyhint="done"`, `maxlength="24"`, `autocapitalize="words"`. A reserved line under the field holds the error so the layout does not jump.
 - Take photo and Choose from gallery: equal width, ink outline, paper fill, min-height 44px. They are labels with the file control covering the whole control, so a desktop click lands on the picker itself. They are secondary. The filled accent button is only Send.
 - Send stays enabled. If the name or the photos are missing, the tap explains why and moves focus to the problem. While sending, the button sets `aria-busy="true"` and is not disabled.
-- On each photo, top right: Change and Remove are 44px circles. Change is blue. Remove is red. The tappable area is the circle. `aria-label` includes the photo number.
-- Select is a 44px circle at the bottom left of a saved photo.
+- On each photo, top right: Change and Remove are small circles. The icon has at most 2px of padding inside the circle. Change is blue. Remove is red. `aria-label` includes the photo number.
+- Select is a plain checkbox at the bottom left of a saved photo, with no circle behind it.
 - Tap the photo to open a large preview dialog. Escape or Close returns focus to that photo.
-- Saved photos gain a Select checkbox at the bottom left of the frame. Delete selected appears in the bar only when something is checked. It uses an ink outline, not a second colour.
+- Delete selected appears in the bar only when something is checked. It uses an outline, not a second colour.
 - Table card is a text button in the footer, 44px tall on a coarse pointer.
 
 Autofill must not turn the name field blue:

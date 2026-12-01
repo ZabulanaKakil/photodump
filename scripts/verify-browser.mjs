@@ -130,7 +130,7 @@ try {
   });
   if (layout.inputSize !== "16px") problems.push("input font " + layout.inputSize);
   if (layout.sendBg !== "rgb(26, 115, 232)") problems.push("send color " + layout.sendBg);
-  if (layout.iconW < 44 || layout.iconH < 44) problems.push("icon target " + layout.iconW + "x" + layout.iconH);
+  if (layout.iconW > 22 || layout.iconH > 22) problems.push("icon too big " + layout.iconW + "x" + layout.iconH);
   if (layout.captionBottom > layout.dockTop + 1) problems.push("caption sits under the dock");
   if (layout.overflow > 1) problems.push("horizontal overflow at 375");
   await page.screenshot({ path: path.join(dir, "verify-375.png"), fullPage: true });
