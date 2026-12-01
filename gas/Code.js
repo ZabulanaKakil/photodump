@@ -259,6 +259,26 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+function doPost(e) {
+  var body = {};
+  try {
+    body = JSON.parse(e.postData && e.postData.contents ? e.postData.contents : "{}");
+  } catch (error) {
+    return jsonResult_({ ok: false, code: "DRIVE", message: MSG.sendFail });
+  }
+  var payload = body.payload || {};
+  var result = { ok: false, code: "DRIVE", message: MSG.sendFail };
+  if (body.action === "uploadFile") result = uploadFile(payload);
+  else if (body.action === "replaceFile") result = replaceFile(payload);
+  else if (body.action === "trashFile") result = trashFile(payload);
+  else if (body.action === "renameSet") result = renameSet(payload);
+  return jsonResult_(result);
+}
+
+function jsonResult_(result) {
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }

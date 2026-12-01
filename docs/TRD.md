@@ -23,6 +23,8 @@ npx @google/clasp deploy --description "Photo drop"
 
 Local preview: `node dev-server.mjs`, then open `http://127.0.0.1:4173`. The preview uses the same handlers as Apps Script, with an in-memory stand-in for Drive, and writes copies into `dev-uploads/`.
 
+The public page is GitHub Pages, `https://zabulanakakil.github.io/photodump/`. `node build.mjs` writes that page to `index.html` at the repo root, and GitHub Pages serves the `main` branch root. Sends from that page post to the Apps Script web app, which writes the Drive folder. The Apps Script address still opens the same page for anyone who has it.
+
 ## Project structure
 
 ```

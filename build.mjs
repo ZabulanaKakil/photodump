@@ -11,6 +11,15 @@ const client = fs.readFileSync(path.join(root, "src", "client.js"), "utf8");
 const vendor = fs.readFileSync(path.join(root, "src", "vendor", "qrcode.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
 let html = fs.readFileSync(path.join(root, "src", "index.html"), "utf8");
+const pagesUrl = "https://zabulanakakil.github.io/photodump/";
+const pages = html
+  .replace('href="/styles.css"', 'href="src/styles.css"')
+  .replace('src="/vendor/qrcode.js"', 'src="src/vendor/qrcode.js"')
+  .replace('src="/shared.js"', 'src="src/shared.js"')
+  .replace('src="/client.js"', 'src="src/client.js"')
+  .replace('window.PHOTO_DROP_URL = "";', 'window.PHOTO_DROP_URL = "' + pagesUrl + '";');
+fs.writeFileSync(path.join(root, "index.html"), pages);
+fs.writeFileSync(path.join(root, ".nojekyll"), "");
 
 html = html.replace(
   '<link rel="stylesheet" href="/styles.css">',

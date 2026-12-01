@@ -10,4 +10,4 @@ node build.mjs
 node dev-server.mjs
 ```
 
-The preview runs at http://127.0.0.1:4173. Deploy with `npx @google/clasp login`, then `npx @google/clasp create` (once) and `npx @google/clasp push`.
+The preview runs at http://127.0.0.1:4173. The public page is https://zabulanakakil.github.io/photodump/. Deploy the Drive side with `npx @google/clasp login`, then `npx @google/clasp push` and `npx @google/clasp deploy`.

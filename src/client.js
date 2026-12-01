@@ -135,6 +135,8 @@
     });
   }
 
+  var GAS_EXEC = "https://script.google.com/macros/s/AKfycbzYxa6iJP0WKROKeDfc5uObNhK3Sii3TWyucIeJzHd7oZ4bS6ttHOHjhn3S4q6oFrOB/exec";
+
   function callServer(name, payload) {
     if (navigator.onLine === false) {
       return Promise.resolve({ ok: false, code: "OFFLINE", message: MSG.offline });
@@ -150,10 +152,11 @@
           })[name](payload);
       });
     }
-    return fetch("/api/" + name, {
+    var onPages = location.hostname.endsWith("github.io");
+    return fetch(onPages ? GAS_EXEC : "/api/" + name, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: { "Content-Type": onPages ? "text/plain;charset=utf-8" : "application/json" },
+      body: JSON.stringify(onPages ? { action: name, payload: payload } : payload),
       signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined
     }).then(function (response) {
       return response.json();
