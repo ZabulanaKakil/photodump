@@ -2,7 +2,7 @@
 
 Photo drop is a working screen. The colour theme is Google: a light grey page, white surfaces, blue for the main action, red for remove, yellow for a field that still needs input, and green for Get this feature.
 
-The design search for a generic photo product returned a pink wedding system (Great Vibes, #DB2777). That system is not used. It fights this screen and the plan: system fonts only, one accent, no gradient, venue Wi-Fi that should not wait on a font file.
+The design search for a generic photo product returned a pink wedding system (Great Vibes, #DB2777). That system is not used. It fights this screen and the plan: system fonts only, one accent, venue Wi-Fi that should not wait on a font file. The words Save changes, and the dock button while it reads Save changes, are the one gradient. That gradient is built only from `--accent`, `--google-red`, `--google-yellow`, and `--google-green`. No other gradient text, and no new colour.
 
 ## Tokens
 
@@ -58,8 +58,8 @@ The sticky bar's height is measured and written to `--dock`, so one button does 
 ## Controls
 
 - Name: a visible label "Name", not a placeholder. `autocomplete="given-name"`, `enterkeyhint="done"`, `maxlength="24"`, `autocapitalize="words"`. A reserved line under the field holds the error so the layout does not jump.
-- Take photo and Choose from gallery: equal width, ink outline, paper fill, min-height 44px. They are labels with the file control covering the whole control, so a desktop click lands on the picker itself. They are secondary. The filled accent button is only Send.
-- Send stays enabled. If the name or the photos are missing, the tap explains why and moves focus to the problem. While sending, the button sets `aria-busy="true"` and is not disabled.
+- Take photo and Choose from gallery: equal width, ink outline, paper fill, min-height 44px. They are labels with the file control covering the whole control, so a desktop click lands on the picker itself. They are secondary. The filled accent button is only Save changes.
+- Save changes stays enabled. Its label is Save changes, in bold type on the Google colour gradient, until a send is underway (Sending or Preparing) or has just finished (Sent). If the name or the photos are missing, the tap explains why and moves focus to the problem. While sending, the button sets `aria-busy="true"` and is not disabled.
 - On each photo, top right: Change and Remove are small circles. The icon has at most 2px of padding inside the circle. Change is blue. Remove is red. `aria-label` includes the photo number.
 - Select is a plain checkbox at the bottom left of a saved photo, with no circle behind it.
 - Tap the photo to open a large preview dialog. Escape or Close returns focus to that photo.
@@ -84,6 +84,9 @@ Focus uses a 2px ink outline with 2px offset. Hover darkens a control only under
 - Sending: that photo's caption reads "Sending".
 - Error: one alert above the grid. The fixed button does not move. Wording is the list in AppFlow.
 - Preview dialog: the photo, its filename, and Close.
+- Welcome card: a dialog on the first visit. Title Welcome. The four rules are an ordered list. The name field sits in the third rule and uses the same Name label, 16px type, and yellow ring as the field on Collect. Let's start is the accent button. The card scrolls inside the viewport on a short phone. Focus stays inside the card. Escape does not close it.
+- Event rail: fixed on the right, above the page, vertically centered. On a phone it stays a column and is centered above the send bar. The shell keeps equal side padding, so the rail overlays the full-width column. Each control is a 44px circle, background `rgba(255, 255, 255, 0.42)`, line border, and a 10px backdrop blur, with an 18px icon. Guest and photo counts are accent and green badges sitting on the top-right of their circles. Get this feature is the green circle, with its words in a short line under that circle only. A changed count uses the portfolio heart timing: scale 0.72, then 1.18, then 1, over 0.45s.
+- Event notice: a compact white card fixed to the top of the column. It is one sentence, such as "1 new photo added" or "2 guests joined", plus a 44px dismiss control. It does not contain the rail's counts or Get this feature. On a narrow screen its right edge stops short of the rail so a badge cannot cover the sentence. It slides and fades in. While it is open, the column's top padding grows by the card height. `prefers-reduced-motion: reduce` shows it without the slide.
 
 ## Table card
 

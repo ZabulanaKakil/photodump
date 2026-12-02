@@ -127,7 +127,38 @@
     };
   }
 
+  var WELCOME_KEY = "photodrop-welcome";
+
+  function readWelcome() {
+    try {
+      var raw = localStorage.getItem(WELCOME_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeWelcome(displayName) {
+    try {
+      localStorage.setItem(WELCOME_KEY, JSON.stringify({
+        done: true,
+        displayName: String(displayName || "").trim().slice(0, 24)
+      }));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function persist() {
+    var welcome = readWelcome();
+    if (welcome && welcome.done === true && state.savedName) {
+      var shown = String(nameValue() || "").trim();
+      if (sanitizeName(shown) === state.savedName) writeWelcome(shown);
+    }
     if (!state.memoryOk) return Promise.resolve();
     return idbSet(snapshot()).catch(function () {
       state.memoryOk = false;
@@ -350,15 +381,14 @@
     var renamed = sanitizeName(nameValue()) !== state.savedName && saved > 0;
     var preparing = state.files.some(function (file) { return file.status === "preparing"; });
     var send = $("send");
-    send.setAttribute("aria-busy", state.busy || preparing || state.sendWhenReady ? "true" : "false");
+    var holding = state.busy || preparing || state.sendWhenReady;
+    var settled = saved > 0 && state.notice && !pending && !renamed && !holding;
+    send.setAttribute("aria-busy", holding ? "true" : "false");
+    send.classList.toggle("is-save", !holding && !settled);
     if (state.busy) send.textContent = "Sending";
     else if (preparing || state.sendWhenReady) send.textContent = "Preparing";
-    else if (saved > 0 && (pending || renamed)) send.textContent = "Send changes";
-    else if (saved > 0 && state.notice) send.textContent = "Sent";
-    else if (pending) {
-      var count = state.files.filter(function (file) { return file.blob; }).length;
-      send.textContent = "Send " + count + (count === 1 ? " photo" : " photos");
-    } else send.textContent = "Send photos";
+    else if (settled) send.textContent = "Sent";
+    else send.textContent = "Save changes";
     var selected = state.files.some(function (file) { return file.selected; });
     $("delete-selected").hidden = !selected;
     $("count").dataset.saved = String(saved);
@@ -415,17 +445,127 @@
     render();
   }
 
+  var seenUsers = null;
+  var seenImages = null;
+  var pendingNotice = "";
+  var toastPending = false;
+  var toastTimer = 0;
+
+  function welcomeOpen() {
+    var dialog = $("welcome");
+    return welcomeLocked || !!(dialog && dialog.open);
+  }
+
+  function syncToastSpace(force) {
+    var toast = $("event-toast");
+    var card = toast && toast.querySelector(".event-toast-card");
+    var open = force || (toast && toast.classList.contains("is-open"));
+    var height = open && card ? card.offsetHeight : 0;
+    document.documentElement.style.setProperty("--toast", height + "px");
+  }
+
+  function revealEventToast() {
+    var toast = $("event-toast");
+    if (!toast) return;
+    if (welcomeOpen() || document.body.classList.contains("is-sheet")) {
+      toastPending = true;
+      return;
+    }
+    toastPending = false;
+    var text = $("event-toast-text");
+    if (text) text.textContent = pendingNotice;
+    toast.inert = false;
+    toast.setAttribute("aria-hidden", "false");
+    toast.classList.add("is-open");
+    syncToastSpace(true);
+    var card = toast.querySelector(".event-toast-card");
+    if (toast.classList.contains("is-shown") && card) {
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+    } else {
+      toast.classList.add("is-shown");
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(collapseEventToast, 6000);
+  }
+
+  function collapseEventToast() {
+    var toast = $("event-toast");
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    var active = document.activeElement;
+    toast.classList.remove("is-shown");
+    toast.setAttribute("aria-hidden", "true");
+    if (active && toast.contains(active)) {
+      var field = $("guest-name");
+      if (field && !welcomeOpen()) field.focus();
+    }
+    var settled = false;
+    function finish() {
+      if (settled || toast.classList.contains("is-shown")) return;
+      settled = true;
+      toast.inert = true;
+      toast.classList.remove("is-open");
+      syncToastSpace(false);
+    }
+    toast.addEventListener("transitionend", function onEnd(event) {
+      if (event.target !== toast || event.propertyName !== "transform") return;
+      toast.removeEventListener("transitionend", onEnd);
+      finish();
+    });
+    setTimeout(finish, 400);
+  }
+
+  function paintCount(id, value) {
+    var el = $(id);
+    if (!el) return;
+    var next = String(value);
+    var previous = el.textContent;
+    if (previous && previous !== "…" && previous !== next) {
+      el.classList.remove("is-changed");
+      void el.offsetWidth;
+      el.classList.add("is-changed");
+    }
+    el.textContent = next;
+  }
+
+  function countPhrase(delta, one, many) {
+    var count = Math.abs(delta);
+    return count + " " + (count === 1 ? one : many);
+  }
+
+  function changeNotice(prevUsers, prevImages, users, images) {
+    var parts = [];
+    var guests = users - prevUsers;
+    var photos = images - prevImages;
+    if (guests > 0) parts.push(countPhrase(guests, "guest joined", "guests joined"));
+    else if (guests < 0) parts.push(countPhrase(guests, "guest left", "guests left"));
+    if (photos > 0) parts.push(countPhrase(photos, "new photo added", "new photos added"));
+    else if (photos < 0) parts.push(countPhrase(photos, "photo removed", "photos removed"));
+    return parts.join(" · ");
+  }
+
   function refreshStats() {
     callServer("eventStats", {}).then(function (result) {
       if (!result || !result.ok) return;
-      var users = $("rail-users");
-      var images = $("rail-images");
-      if (users) users.textContent = String(result.users);
-      if (images) images.textContent = String(result.images);
+      paintCount("rail-users", result.users);
+      paintCount("rail-images", result.images);
       var usersHit = $("rail-users-hit");
       var imagesHit = $("rail-images-hit");
       if (usersHit) usersHit.setAttribute("aria-label", result.users + " guests uploaded");
       if (imagesHit) imagesHit.setAttribute("aria-label", result.images + " photos uploaded");
+      if (seenUsers === null) {
+        seenUsers = result.users;
+        seenImages = result.images;
+        return;
+      }
+      var message = changeNotice(seenUsers, seenImages, result.users, result.images);
+      seenUsers = result.users;
+      seenImages = result.images;
+      if (!message && !toastPending) return;
+      if (message) pendingNotice = message;
+      revealEventToast();
     });
   }
 
@@ -701,13 +841,119 @@
     $("sheet").hidden = !table;
     document.querySelector(".dock").hidden = table;
     fitDock();
-    if (!table) return;
+    if (!table) {
+      if (toastPending) revealEventToast();
+      return;
+    }
     var url = String(window.PHOTO_DROP_URL || (location.origin + location.pathname)).split("#")[0];
     $("sheet-url").textContent = url;
     var qr = qrcode(0, "M");
     qr.addData(url);
     qr.make();
     $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  }
+
+  var welcomeLocked = false;
+
+  function welcomeFocusables() {
+    var dialog = $("welcome");
+    if (!dialog) return [];
+    return Array.prototype.filter.call(dialog.querySelectorAll("input, button, a, select, textarea"), function (el) {
+      return !el.disabled && el.getAttribute("tabindex") !== "-1";
+    });
+  }
+
+  function showWelcomeError(on) {
+    var field = $("welcome-name");
+    var line = $("welcome-name-error");
+    if (!field || !line) return;
+    field.setAttribute("aria-invalid", on ? "true" : "false");
+    field.classList.toggle("needs-input", on);
+    line.textContent = on ? MSG.name : HINT;
+    line.classList.toggle("is-error", on);
+  }
+
+  function onWelcomeKeydown(event) {
+    var dialog = $("welcome");
+    if (!welcomeLocked || !dialog || !dialog.open) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var list = welcomeFocusables();
+    if (!list.length) {
+      event.preventDefault();
+      return;
+    }
+    var first = list[0];
+    var last = list[list.length - 1];
+    var active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !dialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !dialog.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function onWelcomeFocusIn(event) {
+    var dialog = $("welcome");
+    if (!welcomeLocked || !dialog || !dialog.open) return;
+    if (dialog.contains(event.target)) return;
+    var field = $("welcome-name");
+    if (field) field.focus();
+  }
+
+  function openWelcome(prefill) {
+    var dialog = $("welcome");
+    var input = $("welcome-name");
+    if (!dialog || !input) return;
+    input.value = prefill || "";
+    showWelcomeError(false);
+    welcomeLocked = true;
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+  }
+
+  function finishWelcome(event) {
+    if (event) event.preventDefault();
+    var input = $("welcome-name");
+    var typed = input ? input.value : "";
+    if (!sanitizeName(typed)) {
+      showWelcomeError(true);
+      if (input) input.focus();
+      return;
+    }
+    showWelcomeError(false);
+    var cleaned = String(typed).trim().slice(0, 24);
+    $("guest-name").value = cleaned;
+    if (!state.files.some(function (file) { return file.fileId; })) {
+      state.savedName = sanitizeName(cleaned);
+    }
+    writeWelcome(cleaned);
+    welcomeLocked = false;
+    var dialog = $("welcome");
+    if (dialog && dialog.open) dialog.close();
+    showNameError(false);
+    if (state.alert === MSG.name) state.alert = "";
+    render();
+    persist();
+    $("guest-name").focus();
+    if (toastPending) revealEventToast();
+  }
+
+  function applyRememberedName(welcome) {
+    if (!welcome || !sanitizeName(welcome.displayName)) return;
+    if (sanitizeName(nameValue())) return;
+    $("guest-name").value = String(welcome.displayName).trim().slice(0, 24);
+    if (!state.files.some(function (file) { return file.fileId; })) {
+      state.savedName = sanitizeName(welcome.displayName);
+    }
   }
 
   function boot(saved) {
@@ -731,10 +977,16 @@
     } else {
       state.guestId = makeGuestId();
     }
+    var welcome = readWelcome();
+    applyRememberedName(welcome);
     render();
     syncView();
     refreshStats();
     window.setInterval(refreshStats, 20000);
+    window.addEventListener("resize", function () { syncToastSpace(); });
+    if (!welcome || welcome.done !== true) {
+      openWelcome(nameValue());
+    }
     if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
       var note = document.querySelector(".foot.note");
       if (note) note.textContent = "This preview saves photos on this computer. The published page saves them in Google Drive.";
@@ -809,6 +1061,27 @@
       if (event.target === $("preview")) $("preview").close();
     });
     $("print-card").addEventListener("click", function () { window.print(); });
+    var welcomeForm = $("welcome-form");
+    if (welcomeForm) welcomeForm.addEventListener("submit", finishWelcome);
+    var welcomeName = $("welcome-name");
+    if (welcomeName) {
+      welcomeName.addEventListener("input", function () {
+        if (sanitizeName(welcomeName.value)) showWelcomeError(false);
+      });
+    }
+    var welcomeDialog = $("welcome");
+    if (welcomeDialog) {
+      welcomeDialog.addEventListener("cancel", function (event) {
+        event.preventDefault();
+      });
+      welcomeDialog.addEventListener("click", function (event) {
+        if (event.target === welcomeDialog) $("welcome-name").focus();
+      });
+    }
+    document.addEventListener("keydown", onWelcomeKeydown, true);
+    document.addEventListener("focusin", onWelcomeFocusIn);
+    var toastDismiss = $("event-toast-dismiss");
+    if (toastDismiss) toastDismiss.addEventListener("click", collapseEventToast);
     window.addEventListener("hashchange", syncView);
     window.addEventListener("online", render);
     window.addEventListener("offline", render);

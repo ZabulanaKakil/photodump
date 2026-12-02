@@ -29,8 +29,10 @@ Success looks like this:
 In:
 
 - Name, camera, gallery, preview, send, replace, remove, rename, and delete-selected on the same device.
+- A first-visit welcome card. It explains the rules, asks for the name once, and stays dismissed on this browser.
 - A printable table card with a QR code of the live page.
-- A right-hand rail with the Drive guest count, the Drive photo count, and Get this feature.
+- A side rail, in the same pattern as the portfolio rail: frosted circles fixed on the right, over the page, with the Drive guest count, the Drive photo count, and Get this feature. The counts are badges on the circles. On a phone it stays a vertical stack.
+- A short notice at the top of Collect when those counts change, such as "1 new photo added" or "2 guests joined". It does not repeat the rail. It slides in and then hides.
 - A progress modal while photos are sending or being removed.
 - Phone-first layout that still works on a laptop file picker.
 
@@ -45,7 +47,7 @@ Out:
 
 ## Known limits
 
-- Clearing this browser's site data starts a new set. The old files stay in Drive and can no longer be edited from the page.
+- Clearing this browser's site data starts a new set and shows the welcome card again. The old files stay in Drive and can no longer be edited from the page.
 - Anyone with the link can upload. Each browser is capped at 10 photos. The server accepts prepared JPEGs only, each at most 2 MB.
 - Two guests with the same name in the same minute would share a filename. Drive keeps both. The second file gets a short extra, such as `Tanvir_1221_01_k4.jpg`.
 - A photo the browser cannot decode, including some HEIC files, is refused with "This file is not supported by our system."
