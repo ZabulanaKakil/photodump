@@ -25,7 +25,71 @@ function jpgNames() {
 
 try {
   await page.goto("http://127.0.0.1:4173/");
+  await page.waitForSelector("#welcome[open]");
   await page.waitForSelector("#count[data-saved]");
+
+  const welcomeCopy = await page.locator("#welcome-rules li").allTextContents();
+  if (welcomeCopy.length !== 4) problems.push("welcome rules: " + welcomeCopy.length);
+  if (!/photo collection app/i.test(welcomeCopy[0] || "")) problems.push("welcome rule 1");
+  if (!/10 best pictures/i.test(welcomeCopy[1] || "")) problems.push("welcome rule 2");
+  if (!/Enter your name/i.test(welcomeCopy[2] || "")) problems.push("welcome rule 3");
+  if (!/Save changes/i.test(welcomeCopy[3] || "")) problems.push("welcome rule 4");
+
+  await page.click("#welcome-start");
+  await page.waitForFunction(() => document.getElementById("welcome-name").getAttribute("aria-invalid") === "true");
+  if (!(await page.evaluate(() => document.getElementById("welcome").open))) problems.push("welcome closed with an empty name");
+  await page.fill("#welcome-name", "!!!");
+  await page.click("#welcome-start");
+  if (!(await page.evaluate(() => document.getElementById("welcome").open))) problems.push("welcome closed with a name the app cannot use");
+  await page.keyboard.press("Escape");
+  if (!(await page.evaluate(() => document.getElementById("welcome").open))) problems.push("escape closed the welcome");
+  await page.mouse.click(8, 8);
+  if (!(await page.evaluate(() => document.getElementById("welcome").open))) problems.push("backdrop closed the welcome");
+  await page.focus("#welcome-start");
+  await page.keyboard.press("Tab");
+  const tabbed = await page.evaluate(() => document.activeElement && document.activeElement.id);
+  if (tabbed !== "welcome-name") problems.push("tab left the welcome at " + tabbed);
+  await page.keyboard.press("Shift+Tab");
+  const shifted = await page.evaluate(() => document.activeElement && document.activeElement.id);
+  if (shifted !== "welcome-start") problems.push("shift-tab left the welcome at " + shifted);
+
+  const word = await page.evaluate(() => {
+    const el = document.querySelector(".save-changes-word");
+    const style = getComputedStyle(el);
+    return {
+      weight: style.fontWeight,
+      image: style.backgroundImage
+    };
+  });
+  if (word.weight !== "700" && word.weight !== "bold") problems.push("save changes word weight " + word.weight);
+  if (!word.image || word.image === "none") problems.push("save changes word has no colour gradient");
+
+  await page.fill("#welcome-name", "Tanvir");
+  await page.click("#welcome-start");
+  await page.waitForFunction(() => !document.getElementById("welcome").open);
+  if ((await page.inputValue("#guest-name")) !== "Tanvir") problems.push("welcome name was not copied to the page");
+  const savedWelcome = await page.evaluate(() => JSON.parse(localStorage.getItem("photodrop-welcome") || "null"));
+  if (!savedWelcome || savedWelcome.done !== true || savedWelcome.displayName !== "Tanvir") {
+    problems.push("welcome memory " + JSON.stringify(savedWelcome));
+  }
+  const saveButton = await page.evaluate(() => {
+    const send = document.getElementById("send");
+    const style = getComputedStyle(send);
+    return {
+      label: send.textContent,
+      weight: style.fontWeight,
+      image: style.backgroundImage
+    };
+  });
+  if (saveButton.label !== "Save changes") problems.push("save label " + saveButton.label);
+  if (saveButton.weight !== "700" && saveButton.weight !== "bold") problems.push("save button weight " + saveButton.weight);
+  if (!saveButton.image || saveButton.image === "none") problems.push("save button has no colour gradient");
+
+  await page.reload();
+  await page.waitForSelector("#count[data-saved]");
+  if (await page.evaluate(() => document.getElementById("welcome").open)) problems.push("welcome showed again after it was confirmed");
+  if ((await page.inputValue("#guest-name")) !== "Tanvir") problems.push("name did not stay after reload");
+  await page.fill("#guest-name", "");
 
   await page.click("#send");
   await page.waitForSelector("#alert:not([hidden])");
@@ -51,7 +115,7 @@ try {
 
   await page.click("[aria-label='Remove photo 2']");
   await page.waitForFunction(() => document.getElementById("count").textContent.startsWith("1 of 10"));
-  await page.waitForFunction(() => document.getElementById("send").textContent.startsWith("Send "));
+  await page.waitForFunction(() => document.getElementById("send").textContent === "Save changes");
 
   const hit = await page.evaluate(() => {
     const send = document.getElementById("send");
@@ -83,7 +147,7 @@ try {
   const chooser = await chooserPromise;
   if (chooser) await chooser.setFiles(pngPath);
   else await page.setInputFiles("#replace-input", pngPath);
-  await page.waitForFunction(() => document.getElementById("send").textContent === "Send changes");
+  await page.waitForFunction(() => document.getElementById("send").textContent === "Save changes");
   await page.click("#send");
   await page.waitForFunction(() => {
     const caption = document.querySelector(".caption");

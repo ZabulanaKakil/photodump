@@ -36,6 +36,24 @@
       </div>
     </div>
   </div>
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <form id="welcome-form" class="modal-card welcome-card" novalidate>
+      <p class="kicker">Event set</p>
+      <h2 id="welcome-title">Welcome</h2>
+      <ol id="welcome-rules" class="welcome-rules">
+        <li>This is a photo collection app.</li>
+        <li>Enter 10 best pictures.</li>
+        <li>
+          Enter your name.
+          <label for="welcome-name">Name</label>
+          <input id="welcome-name" name="name" type="text" maxlength="24" autocomplete="given-name" enterkeyhint="done" autocapitalize="words" aria-required="true" aria-describedby="welcome-name-error">
+          <p id="welcome-name-error" class="field-error" role="alert"></p>
+        </li>
+        <li>You can add or remove any images you want. Just press <strong class="save-changes-word">Save changes</strong> after it.</li>
+      </ol>
+      <button type="submit" id="welcome-start" class="primary">Let's start</button>
+    </form>
+  </dialog>
   <main id="app" class="shell">
     <header class="mast">
       <div>
@@ -94,7 +112,7 @@
   <div class="dock">
     <div class="dock-inner">
       <button type="button" id="delete-selected" class="choice" hidden>Delete selected</button>
-      <button type="submit" id="send" class="primary" form="drop">Send photos</button>
+      <button type="submit" id="send" class="primary is-save" form="drop">Save changes</button>
     </div>
   </div>
 

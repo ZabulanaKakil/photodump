@@ -88,7 +88,7 @@ Never:
 
 `node --test` covers naming, collisions, the 10-photo cap, replace, rename, trash, and a mismatched guest id, using an in-memory store.
 
-The browser pass uses the local preview at 375px and at a desktop width: empty send, a real JPEG through the picker, preview, remove, reload, and delete. Drive itself is confirmed when the Apps Script deployment is logged in as the organiser.
+The browser pass uses the local preview at 375px and at a desktop width: the welcome card, empty send, a real JPEG through the picker, preview, remove, reload, and delete. Drive itself is confirmed when the Apps Script deployment is logged in as the organiser.
 
 ## Deploy note
 

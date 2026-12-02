@@ -412,6 +412,16 @@ dialog .choice { margin-top: 12px; }
   .icon-btn:hover { filter: brightness(1.08); }
 }
 
+.primary.is-save {
+  font-weight: 700;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  background-image: linear-gradient(100deg, var(--accent) 0%, var(--google-red) 34%, var(--google-yellow) 67%, var(--google-green) 100%);
+  border-color: var(--google-red);
+  border-bottom-color: #174ea6;
+  text-shadow: 0 1px 1px rgba(32, 33, 36, 0.45);
+}
+
 .primary:active {
   transform: translateY(3px);
   border-bottom-width: 2px;
@@ -518,6 +528,73 @@ dialog .choice { margin-top: 12px; }
   background: var(--accent);
 }
 
+#welcome {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+
+#welcome::backdrop { background: rgba(32, 33, 36, 0.45); }
+
+#welcome .welcome-card {
+  width: 100%;
+  max-height: none;
+}
+
+.welcome-rules {
+  margin: 14px 0 0;
+  padding: 0 0 0 1.25em;
+  color: var(--ink);
+}
+
+.welcome-rules li {
+  margin: 0 0 12px;
+  padding-left: 4px;
+}
+
+.welcome-rules li:last-child { margin-bottom: 0; }
+
+#welcome label[for="welcome-name"] {
+  display: block;
+  margin-top: 8px;
+  font-weight: 650;
+}
+
+#welcome input[type="text"] { background: var(--paper); }
+
+#welcome .primary {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.save-changes-word {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .save-changes-word {
+    background-image: linear-gradient(100deg, var(--accent) 0%, var(--google-red) 34%, var(--google-yellow) 67%, var(--google-green) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .save-changes-word {
+    background: none;
+    color: LinkText;
+    -webkit-text-fill-color: LinkText;
+  }
+}
+
 @media (max-width: 719px) {
   .shell {
     padding-right: var(--space);
@@ -537,7 +614,7 @@ dialog .choice { margin-top: 12px; }
 }
 
 @media print {
-  .dock, .no-print, .rail, .modal { display: none !important; }
+  .dock, .no-print, .rail, .modal, #welcome { display: none !important; }
   body.is-sheet #app { display: none !important; }
   body.is-sheet #sheet { display: block !important; }
   .shell { padding-bottom: 0; }

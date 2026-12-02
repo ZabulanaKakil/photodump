@@ -127,7 +127,38 @@
     };
   }
 
+  var WELCOME_KEY = "photodrop-welcome";
+
+  function readWelcome() {
+    try {
+      var raw = localStorage.getItem(WELCOME_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeWelcome(displayName) {
+    try {
+      localStorage.setItem(WELCOME_KEY, JSON.stringify({
+        done: true,
+        displayName: String(displayName || "").trim().slice(0, 24)
+      }));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function persist() {
+    var welcome = readWelcome();
+    if (welcome && welcome.done === true && state.savedName) {
+      var shown = String(nameValue() || "").trim();
+      if (sanitizeName(shown) === state.savedName) writeWelcome(shown);
+    }
     if (!state.memoryOk) return Promise.resolve();
     return idbSet(snapshot()).catch(function () {
       state.memoryOk = false;
@@ -350,15 +381,14 @@
     var renamed = sanitizeName(nameValue()) !== state.savedName && saved > 0;
     var preparing = state.files.some(function (file) { return file.status === "preparing"; });
     var send = $("send");
-    send.setAttribute("aria-busy", state.busy || preparing || state.sendWhenReady ? "true" : "false");
+    var holding = state.busy || preparing || state.sendWhenReady;
+    var settled = saved > 0 && state.notice && !pending && !renamed && !holding;
+    send.setAttribute("aria-busy", holding ? "true" : "false");
+    send.classList.toggle("is-save", !holding && !settled);
     if (state.busy) send.textContent = "Sending";
     else if (preparing || state.sendWhenReady) send.textContent = "Preparing";
-    else if (saved > 0 && (pending || renamed)) send.textContent = "Send changes";
-    else if (saved > 0 && state.notice) send.textContent = "Sent";
-    else if (pending) {
-      var count = state.files.filter(function (file) { return file.blob; }).length;
-      send.textContent = "Send " + count + (count === 1 ? " photo" : " photos");
-    } else send.textContent = "Send photos";
+    else if (settled) send.textContent = "Sent";
+    else send.textContent = "Save changes";
     var selected = state.files.some(function (file) { return file.selected; });
     $("delete-selected").hidden = !selected;
     $("count").dataset.saved = String(saved);
@@ -710,6 +740,108 @@
     $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
   }
 
+  var welcomeLocked = false;
+
+  function welcomeFocusables() {
+    var dialog = $("welcome");
+    if (!dialog) return [];
+    return Array.prototype.filter.call(dialog.querySelectorAll("input, button, a, select, textarea"), function (el) {
+      return !el.disabled && el.getAttribute("tabindex") !== "-1";
+    });
+  }
+
+  function showWelcomeError(on) {
+    var field = $("welcome-name");
+    var line = $("welcome-name-error");
+    if (!field || !line) return;
+    field.setAttribute("aria-invalid", on ? "true" : "false");
+    field.classList.toggle("needs-input", on);
+    line.textContent = on ? MSG.name : HINT;
+    line.classList.toggle("is-error", on);
+  }
+
+  function onWelcomeKeydown(event) {
+    var dialog = $("welcome");
+    if (!welcomeLocked || !dialog || !dialog.open) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var list = welcomeFocusables();
+    if (!list.length) {
+      event.preventDefault();
+      return;
+    }
+    var first = list[0];
+    var last = list[list.length - 1];
+    var active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || !dialog.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !dialog.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function onWelcomeFocusIn(event) {
+    var dialog = $("welcome");
+    if (!welcomeLocked || !dialog || !dialog.open) return;
+    if (dialog.contains(event.target)) return;
+    var field = $("welcome-name");
+    if (field) field.focus();
+  }
+
+  function openWelcome(prefill) {
+    var dialog = $("welcome");
+    var input = $("welcome-name");
+    if (!dialog || !input) return;
+    input.value = prefill || "";
+    showWelcomeError(false);
+    welcomeLocked = true;
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+  }
+
+  function finishWelcome(event) {
+    if (event) event.preventDefault();
+    var input = $("welcome-name");
+    var typed = input ? input.value : "";
+    if (!sanitizeName(typed)) {
+      showWelcomeError(true);
+      if (input) input.focus();
+      return;
+    }
+    showWelcomeError(false);
+    var cleaned = String(typed).trim().slice(0, 24);
+    $("guest-name").value = cleaned;
+    if (!state.files.some(function (file) { return file.fileId; })) {
+      state.savedName = sanitizeName(cleaned);
+    }
+    writeWelcome(cleaned);
+    welcomeLocked = false;
+    var dialog = $("welcome");
+    if (dialog && dialog.open) dialog.close();
+    showNameError(false);
+    if (state.alert === MSG.name) state.alert = "";
+    render();
+    persist();
+    $("guest-name").focus();
+  }
+
+  function applyRememberedName(welcome) {
+    if (!welcome || !sanitizeName(welcome.displayName)) return;
+    if (sanitizeName(nameValue())) return;
+    $("guest-name").value = String(welcome.displayName).trim().slice(0, 24);
+    if (!state.files.some(function (file) { return file.fileId; })) {
+      state.savedName = sanitizeName(welcome.displayName);
+    }
+  }
+
   function boot(saved) {
     if (saved && saved.guestId) {
       state.guestId = saved.guestId;
@@ -731,10 +863,15 @@
     } else {
       state.guestId = makeGuestId();
     }
+    var welcome = readWelcome();
+    applyRememberedName(welcome);
     render();
     syncView();
     refreshStats();
     window.setInterval(refreshStats, 20000);
+    if (!welcome || welcome.done !== true) {
+      openWelcome(nameValue());
+    }
     if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
       var note = document.querySelector(".foot.note");
       if (note) note.textContent = "This preview saves photos on this computer. The published page saves them in Google Drive.";
@@ -809,6 +946,25 @@
       if (event.target === $("preview")) $("preview").close();
     });
     $("print-card").addEventListener("click", function () { window.print(); });
+    var welcomeForm = $("welcome-form");
+    if (welcomeForm) welcomeForm.addEventListener("submit", finishWelcome);
+    var welcomeName = $("welcome-name");
+    if (welcomeName) {
+      welcomeName.addEventListener("input", function () {
+        if (sanitizeName(welcomeName.value)) showWelcomeError(false);
+      });
+    }
+    var welcomeDialog = $("welcome");
+    if (welcomeDialog) {
+      welcomeDialog.addEventListener("cancel", function (event) {
+        event.preventDefault();
+      });
+      welcomeDialog.addEventListener("click", function (event) {
+        if (event.target === welcomeDialog) $("welcome-name").focus();
+      });
+    }
+    document.addEventListener("keydown", onWelcomeKeydown, true);
+    document.addEventListener("focusin", onWelcomeFocusIn);
     window.addEventListener("hashchange", syncView);
     window.addEventListener("online", render);
     window.addEventListener("offline", render);

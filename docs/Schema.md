@@ -61,6 +61,21 @@ IndexedDB database `photodrop`, version 1, object store `session`, key `current`
 
 If IndexedDB is unavailable, the page still sends, and it tells the guest that this phone will not remember the set.
 
+## Welcome memory
+
+`localStorage` key `photodrop-welcome`. This is the only place that records whether the welcome card has been confirmed. IndexedDB still holds the guest set.
+
+```json
+{
+  "done": true,
+  "displayName": "Tanvir"
+}
+```
+
+- `done` is true after Let's start accepts a name. The card stays closed on later visits. Clearing site data removes the key, so the card shows again.
+- `displayName` is the name as typed, trimmed, at most 24 characters. The Name field on Collect starts with this value when IndexedDB has no name yet. The sanitized name in IndexedDB is still the one written onto files.
+- The card confirm also writes that sanitized name into the IndexedDB session when this browser has no saved files yet, so a reload before the first send keeps the name.
+
 ## Auth
 
 Guests have no account. The only identity is the guest id in this browser plus the matching Drive description. The Apps Script project runs as the organiser. That deployment identity is the only Google login in the system.

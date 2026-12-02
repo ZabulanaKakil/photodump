@@ -9,6 +9,7 @@ Database, then the owner deployment, then the upload API, then the browser memor
 - [x] Local cache: IndexedDB round-trip on the same browser, including reload, replace, rename, and delete.
 - [x] Mobile UI: 375px-first column, camera, gallery, preview, X, change arrow, sticky send, errors, table-card QR.
 - [x] Browser check: 375px and a desktop width against the local preview. A named JPEG was created, reloaded, renamed, and deleted. The live folder is confirmed once the Apps Script deployment exists.
+- [x] Welcome card: first visit only, name required, Escape does not dismiss it, Save changes is the bold colourful dock button that writes the current set.
 
 ## Out of scope
 
