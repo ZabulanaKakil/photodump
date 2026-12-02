@@ -86,83 +86,47 @@ try {
       image: style.backgroundImage
     };
   });
-  await page.waitForFunction(() => document.getElementById("event-toast").classList.contains("is-shown"));
-  const toastFit = await page.evaluate(() => {
-    function rect(el) { return el.getBoundingClientRect(); }
-    function overlaps(a, b) {
-      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
-    }
-    const toast = rect(document.querySelector(".event-toast-card"));
-    const empty = document.querySelector(".empty p");
-    const title = document.querySelector("#app h1");
-    const send = document.getElementById("send");
+  if (await page.evaluate(() => document.getElementById("event-toast").classList.contains("is-shown"))) {
+    problems.push("change notice showed before any count changed");
+  }
+  if (await page.locator("#event-toast a").count()) problems.push("toast still contains a rail link");
+  const railLook = await page.evaluate(() => {
+    const rail = document.querySelector(".rail");
+    const hit = document.querySelector(".rail-hit");
+    const badge = document.getElementById("rail-users");
+    const railStyle = getComputedStyle(rail);
+    const hitStyle = getComputedStyle(hit);
+    const shell = getComputedStyle(document.querySelector("#app"));
+    const hitBox = hit.getBoundingClientRect();
+    const badgeBox = badge.getBoundingClientRect();
+    const railBox = rail.getBoundingClientRect();
     return {
-      top: Math.round(toast.top),
-      empty: empty ? overlaps(toast, rect(empty)) : false,
-      title: title ? overlaps(toast, rect(title)) : false,
-      send: overlaps(toast, rect(send)),
+      position: railStyle.position,
+      z: Number(railStyle.zIndex),
+      blur: hitStyle.backdropFilter || hitStyle.webkitBackdropFilter || "",
+      bg: hitStyle.backgroundColor,
+      padRight: shell.paddingRight,
+      badgeOnCircle: badgeBox.right > hitBox.right - 8 && badgeBox.top < hitBox.top + 10,
+      vertical: railBox.height > railBox.width
+    };
+  });
+  if (railLook.position !== "fixed") problems.push("rail position " + railLook.position);
+  if (!(railLook.z > 5)) problems.push("rail z-index " + railLook.z);
+  if (!/blur/.test(railLook.blur)) problems.push("rail is not frosted: " + railLook.blur);
+  if (railLook.padRight !== "16px") problems.push("content gutter " + railLook.padRight);
+  if (!railLook.badgeOnCircle) problems.push("count badge is not on its circle");
+  if (!railLook.vertical) problems.push("side rail is not a vertical stack");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrowRail = await page.evaluate(() => {
+    const rail = document.querySelector(".rail").getBoundingClientRect();
+    return {
+      vertical: rail.height > rail.width,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     };
   });
-  if (toastFit.top > 24) problems.push("event toast is not at the top: " + toastFit.top);
-  if (toastFit.empty) problems.push("event toast covers the empty state");
-  if (toastFit.title) problems.push("event toast covers the title");
-  if (toastFit.send) problems.push("event toast covers save");
-  if (toastFit.overflow > 1) problems.push("toast overflow at 375");
-  const railAt375 = await page.evaluate(() => {
-    function rect(el) { return el.getBoundingClientRect(); }
-    function overlaps(a, b) {
-      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
-    }
-    const rail = rect(document.querySelector(".rail"));
-    const empty = rect(document.querySelector(".empty p"));
-    const toast = rect(document.querySelector(".event-toast-card"));
-    return {
-      railEmpty: overlaps(rail, empty),
-      railToast: overlaps(rail, toast),
-      vertical: rail.height > rail.width
-    };
-  });
-  if (railAt375.railEmpty) problems.push("side rail covers the empty state at 375");
-  if (railAt375.railToast) problems.push("side rail covers the toast at 375");
-  if (!railAt375.vertical) problems.push("side rail is not a vertical stack at 375");
-  await page.setViewportSize({ width: 320, height: 640 });
-  const narrowToast = await page.evaluate(() => {
-    function rect(el) { return el.getBoundingClientRect(); }
-    function overlaps(a, b) {
-      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
-    }
-    const toast = rect(document.querySelector(".event-toast-card"));
-    const empty = rect(document.querySelector(".empty p"));
-    return {
-      overlap: overlaps(toast, empty),
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      emptyTop: Math.round(empty.top),
-      toastBottom: Math.round(toast.bottom)
-    };
-  });
-  if (narrowToast.overlap) problems.push("event toast covers the empty state at 320");
-  if (narrowToast.overflow > 1) problems.push("toast overflow at 320");
-  const railAt320 = await page.evaluate(() => {
-    function rect(el) { return el.getBoundingClientRect(); }
-    function overlaps(a, b) {
-      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
-    }
-    const rail = rect(document.querySelector(".rail"));
-    const empty = rect(document.querySelector(".empty p"));
-    return {
-      railEmpty: overlaps(rail, empty),
-      vertical: rail.height > rail.width,
-      emptyRight: Math.round(empty.right),
-      railLeft: Math.round(rail.left)
-    };
-  });
-  if (railAt320.railEmpty) problems.push("side rail covers the empty state at 320");
-  if (!railAt320.vertical) problems.push("side rail is not a vertical stack at 320");
-  if (railAt320.emptyRight > railAt320.railLeft) problems.push("empty state runs under the side rail");
+  if (!narrowRail.vertical) problems.push("side rail is not vertical at 390");
+  if (narrowRail.overflow > 1) problems.push("overflow at 390");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.click("#event-toast-dismiss");
-  await page.waitForFunction(() => !document.getElementById("event-toast").classList.contains("is-shown"));
 
   if (saveButton.label !== "Save changes") problems.push("save label " + saveButton.label);
   if (saveButton.weight !== "700" && saveButton.weight !== "bold") problems.push("save button weight " + saveButton.weight);
@@ -218,6 +182,21 @@ try {
     return caption && /^Tanvir_\d{4}_01\.jpg$/.test(caption.textContent);
   });
   const savedName = (await page.textContent(".caption")).trim();
+  await page.waitForFunction(() => {
+    const toast = document.getElementById("event-toast");
+    const text = document.getElementById("event-toast-text");
+    return toast && toast.classList.contains("is-shown") && text && /new photo added/.test(text.textContent);
+  });
+  const notice = (await page.textContent("#event-toast-text")).trim();
+  if (/Get this feature|guests uploaded/.test(notice)) problems.push("notice repeats the rail: " + notice);
+  const badgeCoversNotice = await page.evaluate(() => {
+    function overlaps(a, b) {
+      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
+    }
+    const text = document.getElementById("event-toast-text").getBoundingClientRect();
+    return Array.from(document.querySelectorAll(".rail-badge")).some((badge) => overlaps(text, badge.getBoundingClientRect()));
+  });
+  if (badgeCoversNotice) problems.push("a count badge covers the notice");
 
   await page.reload();
   await page.waitForFunction(() => {

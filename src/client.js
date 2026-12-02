@@ -445,7 +445,9 @@
     render();
   }
 
-  var toastKey = null;
+  var seenUsers = null;
+  var seenImages = null;
+  var pendingNotice = "";
   var toastPending = false;
   var toastTimer = 0;
 
@@ -470,6 +472,8 @@
       return;
     }
     toastPending = false;
+    var text = $("event-toast-text");
+    if (text) text.textContent = pendingNotice;
     toast.inert = false;
     toast.setAttribute("aria-hidden", "false");
     toast.classList.add("is-open");
@@ -526,27 +530,41 @@
     el.textContent = next;
   }
 
+  function countPhrase(delta, one, many) {
+    var count = Math.abs(delta);
+    return count + " " + (count === 1 ? one : many);
+  }
+
+  function changeNotice(prevUsers, prevImages, users, images) {
+    var parts = [];
+    var guests = users - prevUsers;
+    var photos = images - prevImages;
+    if (guests > 0) parts.push(countPhrase(guests, "guest joined", "guests joined"));
+    else if (guests < 0) parts.push(countPhrase(guests, "guest left", "guests left"));
+    if (photos > 0) parts.push(countPhrase(photos, "new photo added", "new photos added"));
+    else if (photos < 0) parts.push(countPhrase(photos, "photo removed", "photos removed"));
+    return parts.join(" · ");
+  }
+
   function refreshStats() {
     callServer("eventStats", {}).then(function (result) {
       if (!result || !result.ok) return;
       paintCount("rail-users", result.users);
       paintCount("rail-images", result.images);
-      paintCount("toast-users", result.users);
-      paintCount("toast-images", result.images);
-      var usersLabel = result.users + " guests uploaded";
-      var imagesLabel = result.images + " photos uploaded";
-      ["rail-users-hit", "toast-users-hit"].forEach(function (id) {
-        var el = $(id);
-        if (el) el.setAttribute("aria-label", usersLabel);
-      });
-      ["rail-images-hit", "toast-images-hit"].forEach(function (id) {
-        var el = $(id);
-        if (el) el.setAttribute("aria-label", imagesLabel);
-      });
-      var key = result.users + ":" + result.images;
-      var changed = key !== toastKey;
-      toastKey = key;
-      if (!changed && !toastPending) return;
+      var usersHit = $("rail-users-hit");
+      var imagesHit = $("rail-images-hit");
+      if (usersHit) usersHit.setAttribute("aria-label", result.users + " guests uploaded");
+      if (imagesHit) imagesHit.setAttribute("aria-label", result.images + " photos uploaded");
+      if (seenUsers === null) {
+        seenUsers = result.users;
+        seenImages = result.images;
+        return;
+      }
+      var message = changeNotice(seenUsers, seenImages, result.users, result.images);
+      seenUsers = result.users;
+      seenImages = result.images;
+      if (!message && !toastPending) return;
+      if (message) pendingNotice = message;
       revealEventToast();
     });
   }

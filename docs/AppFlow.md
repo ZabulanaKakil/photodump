@@ -35,13 +35,11 @@ After at least one photo is in Drive, each saved photo has a Select checkbox. De
 
 ## Event rail
 
-A rail sits on the right, in the same pattern as the portfolio rail: glass circles in a vertical stack, each with a short label or count underneath. It shows how many guests have a photo in Drive, how many photos are in Drive, and Get this feature, which opens the GitHub project. Both numbers come from the folder, not from this phone. On a phone the rail stays vertical and is centered in the space above the send bar. The column keeps a right gutter, so the rail does not cover the name, the photos, or the empty-state sentence. When a count changes, that number pops once. The table card hides the rail.
+A rail floats on the right, over the page, in the same pattern as the portfolio rail: frosted glass circles in a vertical stack. It is the only place that shows how many guests have a photo in Drive, how many photos are in Drive, and Get this feature, which opens the GitHub project. Both numbers come from the folder, not from this phone. Each number is a coloured badge on its circle. Get this feature is the green circle, with its words underneath. On a phone the rail stays vertical and is centered in the space above the send bar. The column stays full width underneath it. When a count changes, that badge pops once. The table card hides the rail.
 
-## Event toast
+## Event notice
 
-A small card pops up at the top of the column, clear of the rail. It shows the same guest count, photo count, and Get this feature. Both numbers come from the folder, not from this phone.
-
-The card slides and fades in when the counts first arrive, and again when either count changes. It collapses on its own after about six seconds. Dismiss hides it until the next change. It stays closed while the welcome card is open, and it does not cover the name field, the photos, or the empty-state sentence. The table card hides it.
+A small card slides in at the top when a count changes. It says what changed, for example "1 new photo added" or "2 guests joined", and it does not repeat the rail. It hides on its own after about six seconds. Dismiss hides it sooner. The first load does not open it. It stays closed while the welcome card is open, and a count badge does not cover its words. The table card hides it.
 
 ## Table card
 
