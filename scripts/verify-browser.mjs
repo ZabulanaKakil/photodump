@@ -83,7 +83,10 @@ try {
     return {
       label: send.textContent,
       weight: style.fontWeight,
-      image: style.backgroundImage
+      image: style.backgroundImage,
+      bg: style.backgroundColor,
+      color: style.color,
+      disabled: send.disabled
     };
   });
   if (await page.evaluate(() => document.getElementById("event-toast").classList.contains("is-shown"))) {
@@ -130,7 +133,10 @@ try {
 
   if (saveButton.label !== "Save changes") problems.push("save label " + saveButton.label);
   if (saveButton.weight !== "700" && saveButton.weight !== "bold") problems.push("save button weight " + saveButton.weight);
-  if (!saveButton.image || saveButton.image === "none") problems.push("save button has no colour gradient");
+  if (saveButton.image && saveButton.image !== "none") problems.push("save button still has a gradient");
+  if (saveButton.bg !== "rgb(22, 22, 22)") problems.push("save button color " + saveButton.bg);
+  if (saveButton.color !== "rgb(255, 255, 255)") problems.push("save button text " + saveButton.color);
+  if (saveButton.disabled) problems.push("save button is disabled");
 
   await page.reload();
   await page.waitForSelector("#count[data-saved]");
@@ -247,6 +253,8 @@ try {
       shellWidth: Math.round(shell.width),
       inputSize: input.fontSize,
       sendBg: send.backgroundColor,
+      sendColor: send.color,
+      sendLabel: document.getElementById("send").textContent,
       captionBottom: Math.round(caption.bottom),
       dockTop: Math.round(dock.top),
       iconW: Math.round(icon.width),
@@ -255,7 +263,9 @@ try {
     };
   });
   if (layout.inputSize !== "16px") problems.push("input font " + layout.inputSize);
-  if (layout.sendBg !== "rgb(26, 115, 232)") problems.push("send color " + layout.sendBg);
+  if (layout.sendLabel !== "Sent") problems.push("sent label " + layout.sendLabel);
+  if (layout.sendBg !== "rgb(26, 115, 232)") problems.push("sent color " + layout.sendBg);
+  if (layout.sendColor !== "rgb(255, 255, 255)") problems.push("sent text " + layout.sendColor);
   if (layout.iconW > 22 || layout.iconH > 22) problems.push("icon too big " + layout.iconW + "x" + layout.iconH);
   if (layout.captionBottom > layout.dockTop + 1) problems.push("caption sits under the dock");
   if (layout.overflow > 1) problems.push("horizontal overflow at 375");

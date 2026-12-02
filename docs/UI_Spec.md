@@ -2,7 +2,7 @@
 
 Photo drop is a working screen. The colour theme is Google: a light grey page, white surfaces, blue for the main action, red for remove, yellow for a field that still needs input, and green for Get this feature.
 
-The design search for a generic photo product returned a pink wedding system (Great Vibes, #DB2777). That system is not used. It fights this screen and the plan: system fonts only, one accent, venue Wi-Fi that should not wait on a font file. The words Save changes, and the dock button while it reads Save changes, are the one gradient. That gradient is built only from `--accent`, `--google-red`, `--google-yellow`, and `--google-green`. No other gradient text, and no new colour.
+The design search for a generic photo product returned a pink wedding system (Great Vibes, #DB2777). That system is not used. It fights this screen and the plan: system fonts only, one accent, venue Wi-Fi that should not wait on a font file. The words Save changes in the welcome card are the one gradient. That gradient is built only from `--accent`, `--google-red`, `--google-yellow`, and `--google-green`. No other gradient text. The dock button, while it reads Save changes, is a solid matte black, not a gradient.
 
 ## Tokens
 
@@ -15,8 +15,10 @@ Use only these. No new colours, fonts, or one-off shadows.
 | `--muted` | `#5F6368` | Secondary text |
 | `--line` | `#DADCE0` | Hairline rules |
 | `--tile` | `#FFFFFF` | Cards and empty frames |
-| `--accent` | `#1A73E8` | Send, change, and the event label |
-| `--on-accent` | `#FFFFFF` | Text on the accent |
+| `--accent` | `#1A73E8` | Sending, Sent, and the event label |
+| `--on-accent` | `#FFFFFF` | Text on the accent and on Save changes |
+| `--save` | `#161616` | Save changes face. Solid, between `#111` and `#1A1A1A` |
+| `--save-hover` | `#222222` | Save changes while hovered or pressed |
 | `--google-red` | `#EA4335` | Remove |
 | `--google-yellow` | `#FBBC05` | Ring on a control that still needs input |
 | `--google-green` | `#34A853` | Get this feature |
@@ -59,7 +61,7 @@ The sticky bar's height is measured and written to `--dock`, so one button does 
 
 - Name: a visible label "Name", not a placeholder. `autocomplete="given-name"`, `enterkeyhint="done"`, `maxlength="24"`, `autocapitalize="words"`. A reserved line under the field holds the error so the layout does not jump.
 - Take photo and Choose from gallery: equal width, ink outline, paper fill, min-height 44px. They are labels with the file control covering the whole control, so a desktop click lands on the picker itself. They are secondary. The filled accent button is only Save changes.
-- Save changes stays enabled. Its label is Save changes, in bold type on the Google colour gradient, until a send is underway (Sending or Preparing) or has just finished (Sent). If the name or the photos are missing, the tap explains why and moves focus to the problem. While sending, the button sets `aria-busy="true"` and is not disabled.
+- Save changes stays enabled. It is never disabled. Its label is Save changes, bold white type on `--save`, with no gloss and only a soft shadow, until a send is underway (Sending or Preparing) or has just finished (Sent). Hover and press use `--save-hover`. Sending, Preparing, and Sent use the blue accent button with white type so they stay readable. If the name or the photos are missing, the tap explains why and moves focus to the problem. While sending, the button sets `aria-busy="true"` and is not disabled.
 - On each photo, top right: Change and Remove are small circles. The icon has at most 2px of padding inside the circle. Change is blue. Remove is red. `aria-label` includes the photo number.
 - Select is a plain checkbox at the bottom left of a saved photo, with no circle behind it.
 - Tap the photo to open a large preview dialog. Escape or Close returns focus to that photo.

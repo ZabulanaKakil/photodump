@@ -6,6 +6,8 @@
   --tile: #ffffff;
   --accent: #1a73e8;
   --on-accent: #ffffff;
+  --save: #161616;
+  --save-hover: #222222;
   --google-red: #ea4335;
   --google-yellow: #fbbc05;
   --google-green: #34a853;
@@ -215,6 +217,7 @@ input:-webkit-autofill {
   border-bottom: 4px solid var(--lip-accent);
   box-shadow: 0 10px 18px rgba(28, 25, 21, 0.28);
   transform: translateY(-2px);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .rebate {
@@ -409,6 +412,12 @@ dialog .choice { margin-top: 12px; }
     transform: translateY(-4px);
     box-shadow: 0 16px 24px rgba(28, 25, 21, 0.32);
   }
+  .primary.is-save:hover {
+    background-color: var(--save-hover);
+    background-image: none;
+    transform: none;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  }
   .choice:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 20px rgba(28, 25, 21, 0.2);
@@ -420,17 +429,29 @@ dialog .choice { margin-top: 12px; }
 .primary.is-save {
   font-weight: 700;
   color: var(--on-accent);
-  background-color: var(--accent);
-  background-image: linear-gradient(100deg, var(--accent) 0%, var(--google-red) 34%, var(--google-yellow) 67%, var(--google-green) 100%);
-  border-color: var(--google-red);
-  border-bottom-color: #174ea6;
-  text-shadow: 0 1px 1px rgba(32, 33, 36, 0.45);
+  background-color: var(--save);
+  background-image: none;
+  border: 1px solid #111111;
+  border-bottom-width: 1px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  text-shadow: none;
+  transform: none;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .primary:active {
   transform: translateY(3px);
   border-bottom-width: 2px;
   box-shadow: 0 4px 8px rgba(28, 25, 21, 0.2);
+}
+
+.primary.is-save:active,
+.primary.is-save:hover:active {
+  background-color: var(--save-hover);
+  background-image: none;
+  border-bottom-width: 1px;
+  transform: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
 .choice:active {
