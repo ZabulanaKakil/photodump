@@ -26,7 +26,7 @@ The guest lands on Collect. On a first visit the welcome card comes first.
    - Open a large preview.
    - Change it with the arrow button (pick a replacement). The serial stays.
    - Remove it with the X. A photo that is already in Drive is removed there too.
-5. They tap Save changes. The button is bold and colourful, the same treatment as those words in the welcome card. If a photo is still being prepared, the tap is kept and the send starts as soon as preparation finishes. A modal shows a progress bar, "Sending photos", and how many of the set are done. Removing a photo, or Delete selected, uses the same modal with "Removing photo" or "Removing photos". While a send is running the button reads Sending or Preparing. When every photo is saved, the button reads Sent and the page shows Sent.
+5. They tap Save changes. The button is bold white type on a matte black face. If a photo is still being prepared, the tap is kept and the send starts as soon as preparation finishes. A modal shows a progress bar, "Sending photos", and how many of the set are done. Removing a photo, or Delete selected, uses the same modal with "Removing photo" or "Removing photos". While a send is running the button reads Sending or Preparing. When every photo is saved, the button reads Sent and the page shows Sent.
 6. After a send, the captions show the real Drive names. This browser stores the guest id, the name, the file ids, the serials, and a small thumbnail.
 
 Changing the name after a send does not rename Drive files until they tap Save changes. Adding a photo or replacing one does not write Drive until they tap Save changes. Removing a photo, or Delete selected, still removes it immediately.
