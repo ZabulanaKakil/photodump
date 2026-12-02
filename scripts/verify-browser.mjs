@@ -109,6 +109,23 @@ try {
   if (toastFit.title) problems.push("event toast covers the title");
   if (toastFit.send) problems.push("event toast covers save");
   if (toastFit.overflow > 1) problems.push("toast overflow at 375");
+  const railAt375 = await page.evaluate(() => {
+    function rect(el) { return el.getBoundingClientRect(); }
+    function overlaps(a, b) {
+      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
+    }
+    const rail = rect(document.querySelector(".rail"));
+    const empty = rect(document.querySelector(".empty p"));
+    const toast = rect(document.querySelector(".event-toast-card"));
+    return {
+      railEmpty: overlaps(rail, empty),
+      railToast: overlaps(rail, toast),
+      vertical: rail.height > rail.width
+    };
+  });
+  if (railAt375.railEmpty) problems.push("side rail covers the empty state at 375");
+  if (railAt375.railToast) problems.push("side rail covers the toast at 375");
+  if (!railAt375.vertical) problems.push("side rail is not a vertical stack at 375");
   await page.setViewportSize({ width: 320, height: 640 });
   const narrowToast = await page.evaluate(() => {
     function rect(el) { return el.getBoundingClientRect(); }
@@ -126,6 +143,23 @@ try {
   });
   if (narrowToast.overlap) problems.push("event toast covers the empty state at 320");
   if (narrowToast.overflow > 1) problems.push("toast overflow at 320");
+  const railAt320 = await page.evaluate(() => {
+    function rect(el) { return el.getBoundingClientRect(); }
+    function overlaps(a, b) {
+      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
+    }
+    const rail = rect(document.querySelector(".rail"));
+    const empty = rect(document.querySelector(".empty p"));
+    return {
+      railEmpty: overlaps(rail, empty),
+      vertical: rail.height > rail.width,
+      emptyRight: Math.round(empty.right),
+      railLeft: Math.round(rail.left)
+    };
+  });
+  if (railAt320.railEmpty) problems.push("side rail covers the empty state at 320");
+  if (!railAt320.vertical) problems.push("side rail is not a vertical stack at 320");
+  if (railAt320.emptyRight > railAt320.railLeft) problems.push("empty state runs under the side rail");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.click("#event-toast-dismiss");
   await page.waitForFunction(() => !document.getElementById("event-toast").classList.contains("is-shown"));

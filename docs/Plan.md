@@ -11,6 +11,7 @@ Database, then the owner deployment, then the upload API, then the browser memor
 - [x] Browser check: 375px and a desktop width against the local preview. A named JPEG was created, reloaded, renamed, and deleted. The live folder is confirmed once the Apps Script deployment exists.
 - [x] Welcome card: first visit only, name required, Escape does not dismiss it, Save changes is the bold colourful dock button that writes the current set.
 - [x] Event toast: top-of-column popup for the Drive counts and Get this feature. It animates in on a change, collapses on its own, and stays hidden during the welcome card.
+- [x] Event rail: portfolio-style vertical glass circles on the right, including on a phone, with a gutter so the empty state stays clear. The toast stays as well.
 
 ## Out of scope
 

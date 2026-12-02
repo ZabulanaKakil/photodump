@@ -7,6 +7,26 @@
   <?!= include('Stylesheet'); ?>
 </head>
 <body>
+  <aside class="rail" aria-label="Event totals">
+    <div class="rail-item">
+      <span class="rail-hit" id="rail-users-hit" aria-label="Guests uploaded">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM4.5 18.5c.4-2.4 2.4-4 4.5-4s4.1 1.6 4.5 4M14 14.6c1.6.3 3 1.5 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      </span>
+      <span id="rail-users" class="rail-count" aria-hidden="true">…</span>
+    </div>
+    <div class="rail-item">
+      <span class="rail-hit" id="rail-images-hit" aria-label="Photos uploaded">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><circle cx="9" cy="10" r="1.4" fill="currentColor"></circle><path d="M7 16l3.2-3.2a1 1 0 0 1 1.4 0L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      </span>
+      <span id="rail-images" class="rail-count" aria-hidden="true">…</span>
+    </div>
+    <div class="rail-item">
+      <a class="rail-hit rail-feature" href="https://github.com/ZabulanaKakil/photodump" target="_blank" rel="noopener noreferrer" aria-label="Get this feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M6 19h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <span class="rail-count">Get this feature</span>
+    </div>
+  </aside>
   <div id="progress" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="progress-title">
     <div class="modal-card">
       <h2 id="progress-title">Sending photos</h2>
@@ -39,14 +59,14 @@
       <div class="event-toast-card">
         <div class="event-toast-body">
         <p class="event-toast-counts">
-          <span class="event-chip" id="rail-users-hit" aria-label="Guests uploaded">
+          <span class="event-chip" id="toast-users-hit" aria-label="Guests uploaded">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM4.5 18.5c.4-2.4 2.4-4 4.5-4s4.1 1.6 4.5 4M14 14.6c1.6.3 3 1.5 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-            <span id="rail-users">…</span>
+            <span id="toast-users">…</span>
             <span class="event-chip-label">guests</span>
           </span>
-          <span class="event-chip" id="rail-images-hit" aria-label="Photos uploaded">
+          <span class="event-chip" id="toast-images-hit" aria-label="Photos uploaded">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><circle cx="9" cy="10" r="1.4" fill="currentColor"></circle><path d="M7 16l3.2-3.2a1 1 0 0 1 1.4 0L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-            <span id="rail-images">…</span>
+            <span id="toast-images">…</span>
             <span class="event-chip-label">photos</span>
           </span>
         </p>

@@ -31,7 +31,8 @@ In:
 - Name, camera, gallery, preview, send, replace, remove, rename, and delete-selected on the same device.
 - A first-visit welcome card. It explains the rules, asks for the name once, and stays dismissed on this browser.
 - A printable table card with a QR code of the live page.
-- A compact event toast at the top of Collect with the Drive guest count, the Drive photo count, and Get this feature. It appears when those counts first load or change, then collapses.
+- A side rail, in the same pattern as the portfolio rail: a vertical stack of glass circles on the right with the Drive guest count, the Drive photo count, and Get this feature. On a phone it stays on the right, and the column keeps a gutter so it does not cover the empty state.
+- A compact event toast at the top of Collect with the same counts and Get this feature. It appears when those counts first load or change, then collapses.
 - A progress modal while photos are sending or being removed.
 - Phone-first layout that still works on a laptop file picker.
 
