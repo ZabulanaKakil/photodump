@@ -85,6 +85,7 @@ Focus uses a 2px ink outline with 2px offset. Hover darkens a control only under
 - Error: one alert above the grid. The fixed button does not move. Wording is the list in AppFlow.
 - Preview dialog: the photo, its filename, and Close.
 - Welcome card: a dialog on the first visit. Title Welcome. The four rules are an ordered list. The name field sits in the third rule and uses the same Name label, 16px type, and yellow ring as the field on Collect. Let's start is the accent button. The card scrolls inside the viewport on a short phone. Focus stays inside the card. Escape does not close it.
+- Event toast: a compact white card fixed to the top of the column, using the existing tile, line, radius, and shadow. Guest and photo counts use the accent. Get this feature is green. Dismiss is an ink icon button at least 44px. The card slides and fades in. While it is open, the column's top padding grows by the card height so the header and the empty state stay clear of it. `prefers-reduced-motion: reduce` shows it without the slide.
 
 ## Table card
 

@@ -445,6 +445,74 @@
     render();
   }
 
+  var toastKey = null;
+  var toastPending = false;
+  var toastTimer = 0;
+
+  function welcomeOpen() {
+    var dialog = $("welcome");
+    return welcomeLocked || !!(dialog && dialog.open);
+  }
+
+  function syncToastSpace(force) {
+    var toast = $("event-toast");
+    var card = toast && toast.querySelector(".event-toast-card");
+    var open = force || (toast && toast.classList.contains("is-open"));
+    var height = open && card ? card.offsetHeight : 0;
+    document.documentElement.style.setProperty("--toast", height + "px");
+  }
+
+  function revealEventToast() {
+    var toast = $("event-toast");
+    if (!toast) return;
+    if (welcomeOpen() || document.body.classList.contains("is-sheet")) {
+      toastPending = true;
+      return;
+    }
+    toastPending = false;
+    toast.inert = false;
+    toast.setAttribute("aria-hidden", "false");
+    toast.classList.add("is-open");
+    syncToastSpace(true);
+    var card = toast.querySelector(".event-toast-card");
+    if (toast.classList.contains("is-shown") && card) {
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+    } else {
+      toast.classList.add("is-shown");
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(collapseEventToast, 6000);
+  }
+
+  function collapseEventToast() {
+    var toast = $("event-toast");
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    var active = document.activeElement;
+    toast.classList.remove("is-shown");
+    toast.setAttribute("aria-hidden", "true");
+    if (active && toast.contains(active)) {
+      var field = $("guest-name");
+      if (field && !welcomeOpen()) field.focus();
+    }
+    var settled = false;
+    function finish() {
+      if (settled || toast.classList.contains("is-shown")) return;
+      settled = true;
+      toast.inert = true;
+      toast.classList.remove("is-open");
+      syncToastSpace(false);
+    }
+    toast.addEventListener("transitionend", function onEnd(event) {
+      if (event.target !== toast || event.propertyName !== "transform") return;
+      toast.removeEventListener("transitionend", onEnd);
+      finish();
+    });
+    setTimeout(finish, 400);
+  }
+
   function refreshStats() {
     callServer("eventStats", {}).then(function (result) {
       if (!result || !result.ok) return;
@@ -456,6 +524,11 @@
       var imagesHit = $("rail-images-hit");
       if (usersHit) usersHit.setAttribute("aria-label", result.users + " guests uploaded");
       if (imagesHit) imagesHit.setAttribute("aria-label", result.images + " photos uploaded");
+      var key = result.users + ":" + result.images;
+      var changed = key !== toastKey;
+      toastKey = key;
+      if (!changed && !toastPending) return;
+      revealEventToast();
     });
   }
 
@@ -731,7 +804,10 @@
     $("sheet").hidden = !table;
     document.querySelector(".dock").hidden = table;
     fitDock();
-    if (!table) return;
+    if (!table) {
+      if (toastPending) revealEventToast();
+      return;
+    }
     var url = String(window.PHOTO_DROP_URL || (location.origin + location.pathname)).split("#")[0];
     $("sheet-url").textContent = url;
     var qr = qrcode(0, "M");
@@ -831,6 +907,7 @@
     render();
     persist();
     $("guest-name").focus();
+    if (toastPending) revealEventToast();
   }
 
   function applyRememberedName(welcome) {
@@ -869,6 +946,7 @@
     syncView();
     refreshStats();
     window.setInterval(refreshStats, 20000);
+    window.addEventListener("resize", function () { syncToastSpace(); });
     if (!welcome || welcome.done !== true) {
       openWelcome(nameValue());
     }
@@ -965,6 +1043,8 @@
     }
     document.addEventListener("keydown", onWelcomeKeydown, true);
     document.addEventListener("focusin", onWelcomeFocusIn);
+    var toastDismiss = $("event-toast-dismiss");
+    if (toastDismiss) toastDismiss.addEventListener("click", collapseEventToast);
     window.addEventListener("hashchange", syncView);
     window.addEventListener("online", render);
     window.addEventListener("offline", render);

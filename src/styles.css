@@ -54,7 +54,12 @@ a { color: var(--ink); }
 .shell {
   width: min(480px, 100%);
   margin: 0 auto;
-  padding: 28px calc(var(--space) + 76px) var(--dock) var(--space);
+  padding: 28px var(--space) var(--dock);
+  transition: padding-top 320ms ease;
+}
+
+body:not(.is-sheet):has(#event-toast.is-open) #app {
+  padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--toast, 0px) + 12px);
 }
 
 .mast {
@@ -409,6 +414,7 @@ dialog .choice { margin-top: 12px; }
     box-shadow: 0 12px 20px rgba(28, 25, 21, 0.2);
   }
   .icon-btn:hover { filter: brightness(1.08); }
+  .event-dismiss:hover { background: var(--paper); }
 }
 
 .primary.is-save {
@@ -444,50 +450,104 @@ dialog .choice { margin-top: 12px; }
   box-shadow: 0 0 0 3px var(--google-yellow);
 }
 
-.rail {
+.event-toast {
   position: fixed;
-  z-index: 6;
-  top: 50%;
-  right: max(8px, env(safe-area-inset-right));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  transform: translateY(-50%);
+  z-index: 7;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(448px, calc(100vw - 32px));
+  transform: translate(-50%, calc(-100% - 16px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 320ms ease, opacity 280ms ease;
 }
 
-.rail-item {
+.event-toast.is-shown {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.event-toast-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 72px;
+  padding: 4px 4px 4px 12px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(32, 33, 36, 0.28);
 }
 
-.rail-hit {
+.event-toast-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+  min-width: 0;
+}
+
+.event-toast.is-shown .event-toast-card {
+  animation: event-toast-in 360ms ease;
+}
+
+@keyframes event-toast-in {
+  from { transform: translateY(-12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.event-toast-counts {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.event-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-chip svg { width: 18px; height: 18px; flex: none; }
+
+.event-chip-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.event-feature {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--google-green);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.event-dismiss {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--accent);
-  box-shadow: 0 2px 8px rgba(32, 33, 36, 0.18);
-  text-decoration: none;
-}
-
-.rail-hit svg { width: 22px; height: 22px; }
-
-.rail-feature { background: var(--google-green); color: #ffffff; border-color: #188038; }
-
-.rail-count {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
+  background: transparent;
   color: var(--ink);
+  cursor: pointer;
 }
+
+.event-dismiss svg { width: 16px; height: 16px; }
 
 .modal {
   position: fixed;
@@ -594,26 +654,8 @@ dialog .choice { margin-top: 12px; }
   }
 }
 
-@media (max-width: 719px) {
-  .shell {
-    padding-right: var(--space);
-    padding-bottom: calc(var(--dock) + 92px);
-  }
-  .rail {
-    top: auto;
-    right: 0;
-    bottom: calc(var(--dock) + 8px);
-    left: 0;
-    flex-direction: row;
-    justify-content: center;
-    transform: none;
-  }
-  .rail-item { width: auto; }
-  .rail-count { max-width: 72px; }
-}
-
 @media print {
-  .dock, .no-print, .rail, .modal, #welcome { display: none !important; }
+  .dock, .no-print, .event-toast, .modal, #welcome { display: none !important; }
   body.is-sheet #app { display: none !important; }
   body.is-sheet #sheet { display: block !important; }
   .shell { padding-bottom: 0; }

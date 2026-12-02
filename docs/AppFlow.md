@@ -33,9 +33,11 @@ Changing the name after a send does not rename Drive files until they tap Save c
 
 After at least one photo is in Drive, each saved photo has a Select checkbox. Delete selected removes the checked files from Drive and from this phone.
 
-## Event rail
+## Event toast
 
-A rail sits on the right, in the same pattern as the portfolio rail: a circle with a count underneath. It shows how many guests have a photo in Drive, and how many photos are in Drive. Both numbers come from the folder, not from this phone. Under them, Get this feature opens the GitHub project. On a narrow phone the rail lies in a row above the send bar.
+A small card pops up at the top of Collect. It shows how many guests have a photo in Drive, how many photos are in Drive, and Get this feature, which opens the GitHub project. Both numbers come from the folder, not from this phone.
+
+The card slides and fades in when the counts first arrive, and again when either count changes. It collapses on its own after about six seconds. Dismiss hides it until the next change. It stays closed while the welcome card is open, and it does not cover the name field, the photos, or the empty-state sentence. The table card hides it.
 
 ## Table card
 

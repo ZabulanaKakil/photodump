@@ -28,6 +28,11 @@ try {
   await page.waitForSelector("#welcome[open]");
   await page.waitForSelector("#count[data-saved]");
 
+  await page.waitForFunction(() => /^\d+$/.test(document.getElementById("rail-users").textContent || ""));
+  if (await page.evaluate(() => document.getElementById("event-toast").classList.contains("is-shown"))) {
+    problems.push("event toast opened over the welcome card");
+  }
+
   const welcomeCopy = await page.locator("#welcome-rules li").allTextContents();
   if (welcomeCopy.length !== 4) problems.push("welcome rules: " + welcomeCopy.length);
   if (!/photo collection app/i.test(welcomeCopy[0] || "")) problems.push("welcome rule 1");
@@ -81,6 +86,50 @@ try {
       image: style.backgroundImage
     };
   });
+  await page.waitForFunction(() => document.getElementById("event-toast").classList.contains("is-shown"));
+  const toastFit = await page.evaluate(() => {
+    function rect(el) { return el.getBoundingClientRect(); }
+    function overlaps(a, b) {
+      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
+    }
+    const toast = rect(document.querySelector(".event-toast-card"));
+    const empty = document.querySelector(".empty p");
+    const title = document.querySelector("#app h1");
+    const send = document.getElementById("send");
+    return {
+      top: Math.round(toast.top),
+      empty: empty ? overlaps(toast, rect(empty)) : false,
+      title: title ? overlaps(toast, rect(title)) : false,
+      send: overlaps(toast, rect(send)),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  });
+  if (toastFit.top > 24) problems.push("event toast is not at the top: " + toastFit.top);
+  if (toastFit.empty) problems.push("event toast covers the empty state");
+  if (toastFit.title) problems.push("event toast covers the title");
+  if (toastFit.send) problems.push("event toast covers save");
+  if (toastFit.overflow > 1) problems.push("toast overflow at 375");
+  await page.setViewportSize({ width: 320, height: 640 });
+  const narrowToast = await page.evaluate(() => {
+    function rect(el) { return el.getBoundingClientRect(); }
+    function overlaps(a, b) {
+      return a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left + 1 && a.left < b.right - 1;
+    }
+    const toast = rect(document.querySelector(".event-toast-card"));
+    const empty = rect(document.querySelector(".empty p"));
+    return {
+      overlap: overlaps(toast, empty),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      emptyTop: Math.round(empty.top),
+      toastBottom: Math.round(toast.bottom)
+    };
+  });
+  if (narrowToast.overlap) problems.push("event toast covers the empty state at 320");
+  if (narrowToast.overflow > 1) problems.push("toast overflow at 320");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.click("#event-toast-dismiss");
+  await page.waitForFunction(() => !document.getElementById("event-toast").classList.contains("is-shown"));
+
   if (saveButton.label !== "Save changes") problems.push("save label " + saveButton.label);
   if (saveButton.weight !== "700" && saveButton.weight !== "bold") problems.push("save button weight " + saveButton.weight);
   if (!saveButton.image || saveButton.image === "none") problems.push("save button has no colour gradient");
