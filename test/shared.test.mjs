@@ -98,7 +98,7 @@ test("accepts signed JPEG bytes from Apps Script", () => {
   assert.equal(isJpeg([0, 1, 2]), false);
 });
 
-test("creates Tanvir_1221_01.jpg and refuses an 11th file", () => {
+test("creates Tanvir_1221_01.jpg and refuses a 21st file", () => {
   const store = memoryStore();
   const created = upload(store);
   assert.equal(created.ok, true);
@@ -108,13 +108,19 @@ test("creates Tanvir_1221_01.jpg and refuses an 11th file", () => {
   assert.equal(meta.serial, "01");
   assert.equal(meta.displayName, "TanvirNahian");
   assert.equal(meta.hhmm, "1221");
-  for (let serial = 2; serial <= 10; serial += 1) {
+  assert.equal(context.MAX_FILES, 20);
+  assert.equal(MSG.limit, "20 photos is the limit. Remove one to add another.");
+  for (let serial = 2; serial <= 20; serial += 1) {
     const result = upload(store, { serial: String(serial).padStart(2, "0"), hhmm: "1222" });
-    assert.equal(result.ok, true);
+    assert.equal(result.ok, true, "serial " + serial);
   }
   const blocked = upload(store, { serial: "01", hhmm: "1223", guestId: GUEST });
   assert.equal(blocked.ok, false);
+  assert.equal(blocked.code, "LIMIT");
   assert.equal(blocked.message, MSG.limit);
+  const tooHigh = upload(memoryStore(), { serial: "21" });
+  assert.equal(tooHigh.ok, false);
+  assert.equal(tooHigh.code, "SERIAL");
 });
 
 test("refuses a second file in the same serial and a non-jpeg", () => {

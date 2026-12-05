@@ -1,11 +1,11 @@
-var MAX_FILES = 10;
+var MAX_FILES = 20;
 var MAX_BYTES = 2000000;
 var SUFFIX_ALPHABET = "abcdefghijkmnopqrstuvwxyz23456789";
 
 var MSG = {
   name: "Enter a name using letters or numbers.",
   empty: "Add a photo from your camera or gallery.",
-  limit: "10 photos is the limit. Remove one to add another.",
+  limit: "20 photos is the limit. Remove one to add another.",
   unsupported: "This file is not supported by our system.",
   sendFail: "That photo did not send. Try again.",
   driveFull: "The event folder is full. Tell the organiser.",
@@ -35,7 +35,7 @@ function validateGuestId(value) {
 }
 
 function validateSerial(value) {
-  return /^(0[1-9]|10)$/.test(String(value || "")) ? "" : MSG.serial;
+  return /^(0[1-9]|1[0-9]|20)$/.test(String(value || "")) ? "" : MSG.serial;
 }
 
 function validateHhmm(value) {

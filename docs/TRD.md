@@ -58,7 +58,7 @@ function fileBase(displayName, hhmm, serial) {
 1. The browser decodes the photo. If it cannot, the guest sees the unsupported-file message and nothing is uploaded.
 2. The browser draws it to a canvas, longest side 1600px, and exports JPEG at quality 0.8.
 3. The browser posts one photo at a time: guest id, name, serial, `HHMM`, and the JPEG as base64.
-4. The handler checks the name, the UUID, the serial, the time, the JPEG magic bytes, the 2 MB cap, and the 10-file cap.
+4. The handler checks the name, the UUID, the serial, the time, the JPEG magic bytes, the 2 MB cap, and the 20-file cap.
 5. The handler writes the file into folder `1mNIlLCpXCSOqkrjbkXynRSZN1Uvf6as3` and stores the guest contract in the Drive description.
 6. The browser saves the returned file id and a 320px thumbnail in IndexedDB. The full JPEG is dropped from memory after a successful send.
 
@@ -69,7 +69,7 @@ Replace creates the new file first and trashes the old one only after the create
 Always:
 
 - Follow the six docs. Update the doc in the same change as the behaviour it describes.
-- Validate on the server. The 10-photo cap and the guest-id check are server rules, not only browser rules.
+- Validate on the server. The 20-photo cap and the guest-id check are server rules, not only browser rules.
 - Keep the Drive folder id and any clasp credentials out of the client JavaScript.
 - Run `node --test` and `node build.mjs` before treating a slice as done.
 
@@ -86,7 +86,7 @@ Never:
 
 ## Testing
 
-`node --test` covers naming, collisions, the 10-photo cap, replace, rename, trash, and a mismatched guest id, using an in-memory store.
+`node --test` covers naming, collisions, the 20-photo cap, replace, rename, trash, and a mismatched guest id, using an in-memory store.
 
 The browser pass uses the local preview at 375px and at a desktop width: the welcome card, empty send, a real JPEG through the picker, preview, remove, reload, and delete. Drive itself is confirmed when the Apps Script deployment is logged in as the organiser.
 

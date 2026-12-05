@@ -31,11 +31,11 @@ Each photo is a Drive file.
 
 - `guestId` is a UUID version 4 created in the browser. Trash, replace, and rename run only when the caller's guest id equals this field.
 - `displayName` is the sanitized name: letters and digits only, spaces removed, 1 to 24 characters.
-- `serial` is `01` through `10`.
+- `serial` is `01` through `20`.
 - `hhmm` is the phone's four-digit local time, matching the filename.
 - `uploadedAt` is the server clock, ISO-8601. It is not used in the filename.
 
-A guest may hold at most 10 files whose descriptions carry that guest id and which are not trashed. Replace does not increase the count.
+A guest may hold at most 20 files whose descriptions carry that guest id and which are not trashed. Replace does not increase the count.
 
 ## Browser memory
 

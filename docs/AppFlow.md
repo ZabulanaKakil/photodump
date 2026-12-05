@@ -9,7 +9,7 @@ The first time this browser opens the page, a card covers Collect. It stays unti
 The card explains the rules in this order:
 
 1. This is a photo collection app.
-2. Enter 10 best pictures.
+2. Enter 20 best pictures.
 3. Enter your name. The name field is in the card, with the label Name. Let's start does nothing until the name has a letter or number. The message is "Enter a name using letters or numbers."
 4. You can add or remove any images you want. Just press Save changes after it. The words Save changes are bold and use a colour gradient.
 
@@ -47,18 +47,18 @@ A small card slides in at the top when a count changes. It says what changed, fo
 
 ## Success paths
 
-- Name plus one to ten photos, then Save changes: each file appears in Drive and the grid shows the saved name.
+- Name plus one to twenty photos, then Save changes: each file appears in Drive and the grid shows the saved name.
 - Reload: the saved set comes back from this browser.
 - Change, then Save changes: that slot's file is replaced, serial unchanged, time updated.
 - X, or Delete selected: those files leave the Drive folder and the slot can be used again.
 - Rename, then Save changes: every current file is renamed. Times and serials stay.
-- Gallery selection larger than the slots left: the page keeps what fits and explains the 10 photo limit.
+- Gallery selection larger than the slots left: the page keeps what fits and explains the 20 photo limit.
 
 ## Failure paths
 
 - Save changes with an empty name: focus returns to the name field. Message: "Enter a name using letters or numbers." The button does not move.
 - Save changes with no photos: "Add a photo from your camera or gallery."
-- An 11th photo: "10 photos is the limit. Remove one to add another."
+- A 21st photo: "20 photos is the limit. Remove one to add another."
 - A file the phone cannot prepare, including an unsupported HEIC: "This file is not supported by our system." The other photos stay.
 - The send fails: "That photo did not send. Try again." Photos that already succeeded stay saved. The failed one stays ready to retry.
 - The prepared photo is over 2 MB: "That photo is too large after preparing. Try another."
@@ -74,6 +74,6 @@ Name checks run when the field loses focus. After an error is showing, the messa
 ## Time and serial
 
 - `HHMM` is the phone clock at the moment that photo is sent, 24-hour, four digits. `00:05` is `0005`. `12:21` is `1221`.
-- Serial is the lowest free number from `01` to `10`.
+- Serial is the lowest free number from `01` to `20`.
 - Remove frees that serial. A later photo can reuse it.
 - Replace keeps the serial.
