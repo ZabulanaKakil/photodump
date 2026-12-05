@@ -1,6 +1,6 @@
 # Photo drop
 
-Guests scan a table card, send up to 10 photos, and the files land in the organiser's Google Drive as `Name_HHMM_serial.jpg`. The same phone can change or remove that set later.
+Guests scan a table card, send up to 20 photos, and the files land in the organiser's Google Drive as `Name_HHMM_serial.jpg`. The same phone can change or remove that set later.
 
 Specs live in `docs/`. Edit `src/`, then build the Apps Script project:
 

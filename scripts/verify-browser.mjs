@@ -36,7 +36,7 @@ try {
   const welcomeCopy = await page.locator("#welcome-rules li").allTextContents();
   if (welcomeCopy.length !== 4) problems.push("welcome rules: " + welcomeCopy.length);
   if (!/photo collection app/i.test(welcomeCopy[0] || "")) problems.push("welcome rule 1");
-  if (!/10 best pictures/i.test(welcomeCopy[1] || "")) problems.push("welcome rule 2");
+  if (!/20 best pictures/i.test(welcomeCopy[1] || "")) problems.push("welcome rule 2");
   if (!/Enter your name/i.test(welcomeCopy[2] || "")) problems.push("welcome rule 3");
   if (!/Save changes/i.test(welcomeCopy[3] || "")) problems.push("welcome rule 4");
 
@@ -158,7 +158,7 @@ try {
   await page.locator("label.choice", { hasText: "Choose from gallery" }).click();
   await (await picked).setFiles([pngPath, pngPath]);
   await page.waitForSelector("[aria-label='Preview photo 2']");
-  if (!(await page.textContent("#count")).startsWith("2 of 10")) problems.push("expected 2 photos");
+  if (!(await page.textContent("#count")).startsWith("2 of 20")) problems.push("expected 2 photos");
 
   await page.click("[aria-label='Preview photo 1']");
   await page.waitForSelector("dialog[open]");
@@ -167,7 +167,7 @@ try {
   await page.waitForSelector("#preview", { state: "hidden" });
 
   await page.click("[aria-label='Remove photo 2']");
-  await page.waitForFunction(() => document.getElementById("count").textContent.startsWith("1 of 10"));
+  await page.waitForFunction(() => document.getElementById("count").textContent.startsWith("1 of 20"));
   await page.waitForFunction(() => document.getElementById("send").textContent === "Save changes");
 
   const hit = await page.evaluate(() => {
@@ -283,12 +283,12 @@ try {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.check("input[type='checkbox']");
   await page.click("#delete-selected");
-  await page.waitForFunction(() => document.getElementById("count").textContent.startsWith("0 of 10"));
+  await page.waitForFunction(() => document.getElementById("count").textContent.startsWith("0 of 20"));
 
-  const paths = Array.from({ length: 11 }, () => pngPath);
+  const paths = Array.from({ length: 21 }, () => pngPath);
   await page.setInputFiles("#gallery-input", paths);
-  await page.waitForFunction(() => document.getElementById("alert").textContent.includes("10 photos is the limit"));
-  if (!(await page.textContent("#count")).startsWith("10 of 10")) problems.push("limit did not keep 10");
+  await page.waitForFunction(() => document.getElementById("alert").textContent.includes("20 photos is the limit"));
+  if (!(await page.textContent("#count")).startsWith("20 of 20")) problems.push("limit did not keep 20");
 
   await page.goto("http://127.0.0.1:4173/#table");
   await page.waitForSelector("#qr svg");

@@ -38,7 +38,7 @@ Buttons are physical keys. Each has a short vertical shade on its face, a solid 
 
 - Event label: 12px, accent, letter-spacing 0.14em, uppercase.
 - Title "Photo drop": 22px, ink, weight 650.
-- Count, such as `4 of 10`: 30px, tabular figures, nowrap. This is the working number, not a hero.
+- Count, such as `4 of 20`: 30px, tabular figures, nowrap. This is the working number, not a hero.
 - Body and labels: 16px. Inputs are 16px so iOS does not zoom.
 - Captions: 13px, muted, tabular figures where the filename has digits.
 
@@ -92,4 +92,4 @@ Focus uses a 2px ink outline with 2px offset. Hover darkens a control only under
 
 ## Table card
 
-A print sheet: the title, the sentence "Scan to leave up to 10 photos.", the QR, and the URL in type a person can read if the code fails. On screen it sits in the same 480px column. `@media print` hides the app chrome and prints the sheet only.
+A print sheet: the title, the sentence "Scan to leave up to 20 photos.", the QR, and the URL in type a person can read if the code fails. On screen it sits in the same 480px column. `@media print` hides the app chrome and prints the sheet only.
